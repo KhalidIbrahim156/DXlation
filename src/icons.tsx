@@ -1,0 +1,26 @@
+import type { CSSProperties } from 'react'
+
+type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'cards' | 'quiz' | 'chart' | 'mic'
+const paths: Record<IconName, React.ReactNode> = {
+  book: <><path d="M12 6.5C9 4.4 5.7 4.1 3 5.2v13c3.1-1.1 6.3-.7 9 1.3 2.7-2 5.9-2.4 9-1.3v-13c-2.7-1.1-6-.8-9 1.3Z"/><path d="M12 6.5v13"/></>,
+  reader: <><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></>,
+  library: <><path d="M3 5h4v15H3zM9 5h4v15H9zM15 6l4-1 3 14-4 1z"/></>,
+  vocabulary: <><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 15 3-8 3 8m-5-3h4m3 4h2"/></>,
+  settings: <><path d="m9.5 3-.6 2.3-2 .9-2-1.2-2.4 4.1 1.8 1.6v2.6l-1.8 1.6 2.4 4.1 2-1.2 2 .9.6 2.3h5l.6-2.3 2-.9 2 1.2 2.4-4.1-1.8-1.6v-2.6l1.8-1.6-2.4-4.1-2 1.2-2-.9L14.5 3z"/><circle cx="12" cy="12" r="3"/></>,
+  upload: <><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></>,
+  file: <><path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M8 13h7M8 17h7"/></>,
+  left: <path d="m14 6-6 6 6 6"/>,
+  right: <path d="m10 6 6 6-6 6"/>,
+  shield: <><path d="M12 2.8 20 6v5.5c0 4.6-3.2 7.7-8 9.7-4.8-2-8-5.1-8-9.7V6l8-3.2Z"/><path d="m8.5 12 2.4 2.4 4.8-5"/></>,
+  layers: <><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
+  check: <path d="m5 12 4 4L19 6"/>,
+  chevron: <path d="m9 6 6 6-6 6"/>,
+  volume: <><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></>,
+  cards: <><rect x="7" y="5" width="14" height="15" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h11M11 10h6m-6 4h4"/></>,
+  quiz: <><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"/></>,
+  chart: <><path d="M4 20h16M7 17v-5m5 5V5m5 12V9"/></>,
+  mic: <><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4m-4 0h8"/></>,
+}
+export function Icon({ name, size = 20, style }: { name: IconName; size?: number; style?: CSSProperties }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={style}>{paths[name]}</svg>
+}

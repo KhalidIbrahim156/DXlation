@@ -1,0 +1,102 @@
+# DXlation
+
+A local-first PDF reading workspace with sentence-by-sentence English and Arabic display.
+
+## Run locally
+
+Use Node.js 22.18 or newer, or Node.js 24.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite. Choose **Browse files** or drop a PDF onto the upload area. Use **Previous** and **Next**, or the left and right arrow keys, to change pages.
+
+## Arabic translation
+
+Choose a **Translation provider** in the reader. Open **Provider settings** to enter a key for the current browser session. Session keys are held in memory and are cleared on refresh. Select **Translate page** to start automatic translation. The current page and the next two pages are translated using the selected provider. **Stop auto-translation** cancels pending requests. **Translate again** requests a fresh translation. **English only** and **Show Arabic** switch the display. The sample document includes offline translations.
+
+Translations are saved in IndexedDB and reused when the same page text, provider and model are selected again. Keys are excluded from cache identifiers. Changing provider or model stops automatic requests until translation is started again. If IndexedDB is unavailable, the reader falls back to memory.
+
+## Book library
+
+Uploaded PDFs, extracted text and reading positions are saved locally in IndexedDB. Open **Book library** to resume or remove a book. The last opened book and page are restored on refresh. Identical PDFs are deduplicated by their contents. Removing a book leaves its shared translation cache entries intact.
+
+Browser storage is specific to the browser and origin. Clearing site data also removes the library. If storage is blocked or full, the reader reports the failure and can still open the PDF for the current session.
+
+## Read aloud, explanations and notes
+
+Use **Play page** to listen to the current page, or the speaker beside a sentence to hear it individually. Pause, resume, stop and adjust the speed in the reader. Playback uses the browser's available speech voices.
+
+Select English text and choose **Explain context** to request an Arabic explanation of its meaning, expressions and grammar. The selected provider receives the passage and its surrounding context when available.
+
+In the reader, select a passage and choose **Highlight / note**. Pick a color and optionally add a note. Open **Highlights & notes** to edit, remove or return to saved passages. Highlights and notes are stored in IndexedDB.
+
+## Search, practice and scanned books
+
+Use **Search this book** to find passages and jump to their pages. Open a word and choose **Dictionary details** for an AI-generated contextual entry. **Vocabulary quiz** uses saved translations, and **Statistics** shows page visits, visible reading time, new words and completed quiz scores.
+
+For scanned PDFs, choose **Run English OCR** after upload. For a saved book with empty text pages, choose **Recognize empty pages**. OCR runs locally with the bundled English model. Pages with low confidence are flagged for review.
+
+## Speaking practice and chapters
+
+Use the microphone beside a sentence to practice it, or open **Speaking practice** and enter your own text. Start the microphone explicitly and compare the recognized words with the target. Browser recognition may use an online service. DXlation does not save recordings, and the text-match score does not assess accent quality.
+
+Open **Chapter navigation** in the reader to browse the PDF outline. When a PDF has no outline, DXlation looks for chapter headings in the extracted text. You can also jump directly to a page.
+
+## Study tools
+
+**Listening mode** lets you listen to a translated page and reveal each English sentence when ready. **AI study assistant** can summarize the current page in Arabic or answer a question about its text. Requests go directly from this browser to the selected translation provider. **Daily vocabulary challenge** quizzes up to five saved words and records completion locally. The word dictionary also checks the surrounding sentence for phrasal verbs and expressions.
+
+## Voice and backups
+
+Settings includes English voice selection, speed, pitch, volume and a preview. Voices depend on the device and browser; some may use a network service.
+
+Use **Export backup** in Settings to download books, progress, vocabulary, reviews, notes, activity and preferences. Restore merges missing records and keeps existing records. Preferences are optional on restore. API keys and translation cache are excluded. Large backups may require substantial browser memory.
+
+## Reader settings
+
+Open **Settings** to adjust text size, enable dark mode, or choose Modern Standard Arabic or Egyptian Arabic. Preferences are saved in the browser. Each Arabic style uses its own translation cache. Changing style stops automatic translation until it is started again.
+
+Choose a color preset in Settings to preview it across the app. Forest, Ocean, Lavender, Amber and Crimson are available in both light and dark mode. The selected preset is saved locally.
+
+## Vocabulary
+
+Select an English word in the reader to open its lookup dialog. Choose **Translate word** to send the word and its sentence to the selected provider, or enter a translation manually. **Add to vocabulary** saves the word, translation, sentence and book location in IndexedDB. Open **Vocabulary** to search or remove saved words. Entries are kept separately for each Arabic style.
+
+For personal local development, copy `.env.example` to `.env.local` and set any of `VITE_GEMINI_API_KEY`, `VITE_ANTHROPIC_API_KEY`, or `VITE_GROQ_API_KEY`. Restart Vite after editing the file. Vite embeds `VITE_` variables in browser builds, so never put a key in source, a public deployment, or a committed environment file. On the hosted public app, enter the provider key in Provider settings; it stays in memory for that browser session and is cleared on refresh. Calls go straight to the chosen provider. Claude may reject browser requests for some workspaces.
+
+### Providers
+
+| Provider | Default model |
+| --- | --- |
+| Gemini | `gemini-3.5-flash-lite` |
+| Claude | `claude-haiku-5-5` |
+| Groq | `qwen/qwen3.8-27b` |
+| Ollama | `qwen3:8b` |
+
+Ollama requires a local installation and a downloaded model. Install [Ollama](https://ollama.com/) and run `ollama pull qwen3:8b`. Keep Ollama running, select **Ollama (local)**, and translate. The model name can be changed in Provider settings. The app connects to `http://127.0.0.1:11434`. If the browser blocks the origin, configure Ollama's `OLLAMA_ORIGINS` for the exact local app origin and restart Ollama. Local browser access may be restricted for remotely hosted PWA installations.
+
+## Publish with GitHub Pages
+
+The repository includes a GitHub Actions workflow that builds and deploys the app from the `main` branch. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the deployment source. Push to `main`; when the workflow finishes, the app will be available at `https://<your-github-name>.github.io/<repository-name>/`. The workflow publishes only the static app and does not receive API keys.
+
+### Install on a phone
+
+Open the hosted URL on the phone. On Android, open Chrome’s menu and choose **Install app** or **Add to Home screen**. On iPhone, open the URL in Safari, tap **Share**, then **Add to Home Screen**. Open the app once while online so its interface can be cached for offline use. Cloud AI features still need internet and a provider key. Your books and settings are stored in that browser on that device; transfer them with **Settings → Export backup** on the computer and restore the file on the phone.
+
+## Production
+
+```sh
+npm run build
+npm run preview
+```
+
+The production build includes an installable web app manifest and a service worker that caches the application for offline use after the first successful load. Service workers require HTTPS or localhost.
+
+## Scope and limitations
+
+- PDF files are processed in the browser. Cloud translation sends extracted page text to the selected provider. Local Ollama runs on the device.
+- Running headers and footers are removed heuristically when repeated across at least three pages. Numbered edge footers and line-end hyphenation are also cleaned.
+- Scanned PDFs can use the local English OCR tool. Password-protected PDFs must be unlocked first. Complex multi-column layouts may extract in an imperfect reading order.

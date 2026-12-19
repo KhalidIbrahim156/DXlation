@@ -1,0 +1,5 @@
+export const samplePages = [
+  'The quiet of the morning has a particular quality. Before the streets fill with movement, the light settles gently on the edges of the buildings, and the world seems to hold its breath.\n\nA reader sitting beside the window can notice small things that usually go unseen. The turning of a page, the distant sound of a door, and the warmth of a cup all become part of the same unhurried moment.\n\nThere is no need to make the morning extraordinary. Sometimes it is enough simply to be present for it.',
+  'Beyond the window, a narrow path leads toward the garden. Along its edges, green leaves catch the sunlight and cast delicate shadows across the stone.\n\nThe garden changes with every season. In spring it is full of new beginnings, while in autumn it offers a quieter kind of beauty.',
+  'By the time the afternoon arrives, the room has taken on a different light. The book remains open on the table, its pages waiting for the next visit.\n\nEvery story leaves a little of itself with the reader. Even after the final sentence, something of its rhythm stays behind.',
+]

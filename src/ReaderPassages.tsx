@@ -1,0 +1,83 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { splitSentences, type SentencePair } from './sentences'
+import { ReaderPlayer, type Playback } from './reader-player'
+import { speechAvailable } from './speech'
+import { WordText } from './WordText'
+import { Icon } from './icons'
+import { marksForSentence, type Annotation } from './annotations'
+import { loadSpeechPreferences, saveSpeechPreferences } from './speech-settings'
+import { findMatches } from './book-search'
+
+type Props = {
+  text: string
+  translations?: SentencePair[]
+  annotations: Annotation[]
+  search: string
+  onWord: (word: string, context: string) => void
+  onPractice: (text: string) => void
+}
+
+export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice }: Props) {
+  const sentences = useMemo(() => splitSentences(text), [text])
+  const [playback, setPlayback] = useState<Playback>({ status: 'idle', index: null, error: '' })
+  const [player] = useState(() => new ReaderPlayer(setPlayback))
+  const [rate, setRate] = useState(() => loadSpeechPreferences().rate)
+  const [listeningMode, setListeningMode] = useState(false)
+  const [revealed, setRevealed] = useState<number | null>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const texts = useMemo(() => sentences.map(sentence => sentence.en), [sentences])
+
+  useEffect(() => {
+    player.stop()
+    return () => player.stop()
+  }, [player, sentences])
+
+  useEffect(() => {
+    if (playback.status !== 'playing' || playback.index === null) return
+    content.current?.querySelector('[data-speech-index="' + playback.index + '"]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [playback.index, playback.status])
+
+  const available = speechAvailable()
+  const playButton = (index: number) => <button type="button" className="sentence-play" data-no-selection
+    disabled={!available} onClick={() => player.play(texts, index, true)} aria-label={'Read sentence ' + (index + 1)} title="Read this sentence">
+    <Icon name="volume" size={16}/></button>
+  const english = (index: number) => <span data-speech-index={index}
+    className={playback.index === index ? 'spoken-sentence' : undefined}>
+    <WordText text={sentences[index].en} marks={marksForSentence(annotations, index)}
+      matches={findMatches(sentences[index].en, search)} onWord={onWord}/>{playButton(index)}
+    <button type="button" className="sentence-play" data-no-selection onClick={() => onPractice(sentences[index].en)}
+      aria-label={'Practice sentence ' + (index + 1)} title="Practice speaking this sentence"><Icon name="mic" size={16}/></button>
+  </span>
+
+  return <>
+    <div className="audio-controls" data-no-selection>
+      <strong>Read aloud</strong>
+      <button className="translation-button" onClick={() => { setListeningMode(value => !value); setRevealed(null) }} aria-pressed={listeningMode}>{listeningMode ? 'Exit listening mode' : 'Listening mode'}</button>
+      {playback.status === 'idle'
+        ? <button className="translation-button" disabled={!available || !texts.length} onClick={() => player.play(texts)}>Play page</button>
+        : <button className="translation-button" onClick={() => playback.status === 'paused' ? player.resume() : player.pause()}>
+            {playback.status === 'paused' ? 'Resume' : 'Pause'}</button>}
+      <button className="translation-button" disabled={playback.status === 'idle'} onClick={() => player.stop()}>Stop</button>
+      <label>Speed <select value={rate} onChange={e => {
+        const value = Number(e.target.value); setRate(value); player.setRate(value)
+        saveSpeechPreferences({ ...loadSpeechPreferences(), rate: value })
+      }}>
+        {[0.6, 0.75, 0.9, 1, 1.25, 1.5].map(value => <option key={value} value={value}>{value}×</option>)}
+      </select></label>
+      {!available && <span>Speech is unavailable in this browser.</span>}
+    </div>
+    {playback.error && <p className="word-meta" role="alert">{playback.error}</p>}
+    <div ref={content}>
+      {translations
+        ? <div className="bilingual">{sentences.map((sentence, index) =>
+            <div className={'sentence-pair' + (index > 0 && sentences[index - 1].paragraph !== sentence.paragraph ? ' new-paragraph' : '')} key={index}>
+              <p className="english-sentence" lang="en" dir="ltr">{listeningMode && revealed !== index ? <button className="translation-button" onClick={() => setRevealed(index)}>Reveal sentence {index + 1}</button> : english(index)}</p>
+              {translations[index]?.ar && <p className="arabic-sentence" lang="ar" dir="rtl">{translations[index].ar}</p>}
+            </div>)}</div>
+        : <div className="prose">{Array.from(new Set(sentences.map(s => s.paragraph))).map(paragraph =>
+            <p key={paragraph} lang="en" dir="ltr">{sentences.map((sentence, index) => sentence.paragraph === paragraph
+              ? <span key={index}>{index > 0 && sentences[index - 1].paragraph === paragraph ? ' ' : ''}{english(index)}</span> : null)}</p>)}</div>}
+    </div>
+    {!sentences.length && <p className="empty">No selectable text on this page.</p>}
+  </>
+}

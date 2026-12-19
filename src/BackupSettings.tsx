@@ -1,0 +1,58 @@
+import { useRef, useState } from 'react'
+import { createBackup, parseBackup, restoreBackup, type Backup } from './backup'
+
+export function BackupSettings() {
+  const input = useRef<HTMLInputElement>(null)
+  const [backup, setBackup] = useState<Backup | null>(null)
+  const [settings, setSettings] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  async function exportFile() {
+    setBusy(true); setError(''); setMessage('')
+    try {
+      const blob = await createBackup()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url; link.download = 'dxlation-backup-' + new Date().toISOString().slice(0, 10) + '.json'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setMessage('Backup prepared for download.')
+    } catch { setError('Could not create the backup. Check browser storage and available memory.') }
+    finally { setBusy(false) }
+  }
+  async function read(file: File) {
+    setBusy(true); setError(''); setMessage(''); setBackup(null)
+    try {
+      setBackup(parseBackup(await file.text()))
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not read backup.') }
+    finally { setBusy(false) }
+  }
+  async function restore() {
+    if (!backup) return
+    setBusy(true); setError('')
+    try {
+      await restoreBackup(backup, settings)
+      setBackup(null); setMessage(settings ? 'Backup merged. Reload to apply restored settings.' : 'Backup merged successfully.')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Restore failed. Some records may already have been merged.') }
+    finally { setBusy(false) }
+  }
+  return <section className="settings-section">
+    <h2>Backup and restore</h2><p>Export books, progress, vocabulary, reviews, notes, activity and preferences. API keys and translation cache are excluded.</p>
+    <div className="book-actions">
+      <button className="translation-button" disabled={busy} onClick={() => void exportFile()}>Export backup</button>
+      <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}>Choose backup</button>
+      <input ref={input} hidden type="file" accept=".json,application/json" onChange={e => {
+        const file = e.target.files?.[0]; e.target.value = ''; if (file) void read(file)
+      }}/>
+    </div>
+    {backup && <div className="backup-confirm">
+      <p>Merge {backup.books.length} books and {backup.vocabulary.words.length} vocabulary entries. Existing records are kept.</p>
+      <label><input type="checkbox" checked={settings} onChange={e => setSettings(e.target.checked)}/> Also restore preferences</label>
+      <div className="book-actions"><button className="translation-button primary" disabled={busy} onClick={() => void restore()}>Merge backup</button>
+        <button className="translation-button" disabled={busy} onClick={() => setBackup(null)}>Cancel</button></div>
+    </div>}
+    {message && <p role="status">{message} {message.includes('Reload') && <button className="translation-button" onClick={() => location.reload()}>Reload</button>}</p>}
+    {error && <div className="error" role="alert">{error}</div>}
+  </section>
+}

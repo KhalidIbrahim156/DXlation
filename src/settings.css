@@ -1,0 +1,70 @@
+:root { --reader-size: 18px; }
+:root .prose { font-size: var(--reader-size); }
+:root .english-sentence { font-size: var(--reader-size); }
+:root .arabic-sentence { font-size: calc(var(--reader-size) - 1px); }
+.settings-card { border: 1px solid #dedfd2; border-radius: 17px; overflow: hidden; background: #fffdf7; }
+.settings-section { padding: 23px 26px; border: 0; border-bottom: 1px solid #e6e5d9; margin: 0; min-width: 0; }
+.settings-section:last-child { border-bottom: 0; }
+.settings-section h2, .settings-section legend { font: 400 23px/1.3 Georgia, "Times New Roman", serif; color: #344435; }
+.settings-section legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; }
+.settings-section legend + p { clear: both; }
+.settings-section p:not(.english-sentence):not(.arabic-sentence) { color: #65735f; font-size: 14px; margin: 5px 0 0; }
+.settings-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.size-value { padding: 4px 9px; border-radius: 7px; background: #edf1e4; color: #405444; font-size: 13px; font-weight: 600; }
+.size-control { display: flex; align-items: center; gap: 12px; margin-top: 17px; color: #526759; }
+.size-control span:last-child { font-size: 23px; }
+.size-control input { width: min(100%, 360px); accent-color: #466749; }
+.toggle-control { position: relative; display: inline-flex; cursor: pointer; }
+.toggle-control input { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.toggle-control span { width: 43px; height: 24px; border-radius: 99px; background: #cbd2c1; padding: 3px; pointer-events: none; }
+.toggle-control span::after { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fffdf7; transition: transform .15s; }
+.toggle-control input:checked + span { background: #466749; }
+.toggle-control input:checked + span::after { transform: translateX(19px); }
+.toggle-control input:focus-visible + span { outline: 3px solid #b48a3c; outline-offset: 3px; }
+.style-options { display: grid; gap: 9px; margin-top: 15px; }
+.style-option { display: flex; align-items: center; gap: 12px; border: 1px solid #d8ddce; border-radius: 10px; padding: 12px; cursor: pointer; }
+.style-option:has(input:checked) { border-color: #869b78; background: #edf1e4; }
+.style-option input { accent-color: #466749; }
+.style-option strong, .style-option small { display: block; }
+.style-option strong { font-size: 14px; color: #405444; }
+.style-option small { font-size: 12px; color: #65735f; margin-top: 3px; }
+.settings-preview .sentence-pair { margin-top: 15px; }
+
+[data-theme="dark"] { color-scheme: dark; background: #18231e; color: #e4e9dc; }
+[data-theme="dark"] .sidebar { background: #14271e; }
+[data-theme="dark"] .topbar, [data-theme="dark"] .mobile-nav, [data-theme="dark"] .reader-header,
+[data-theme="dark"] .reader-footer, [data-theme="dark"] .provider-panel { background: #28382e; border-color: #405247; }
+[data-theme="dark"] .reader-card, [data-theme="dark"] .book-card, [data-theme="dark"] .settings-card { background: #223028; border-color: #405247; }
+[data-theme="dark"] .upload-zone, [data-theme="dark"] .library-empty { background: #26372a; border-color: #526b54; }
+[data-theme="dark"] .upload-icon, [data-theme="dark"] .library-empty-icon, [data-theme="dark"] .document-icon,
+[data-theme="dark"] .page-number, [data-theme="dark"] .size-value, [data-theme="dark"] .local-badge,
+[data-theme="dark"] .style-option:has(input:checked), [data-theme="dark"] .mobile-nav button[aria-current="page"] { background: #334637; border-color: #526b54; color: #d6e4ce; }
+[data-theme="dark"] h1, [data-theme="dark"] .upload-copy h2, [data-theme="dark"] .reader-header h2,
+[data-theme="dark"] .book-card h2, [data-theme="dark"] .library-empty h2, [data-theme="dark"] .settings-section h2,
+[data-theme="dark"] .settings-section legend, [data-theme="dark"] .style-option strong,
+[data-theme="dark"] .breadcrumbs strong, [data-theme="dark"] .english-sentence, [data-theme="dark"] .prose { color: #e4e9dc; }
+[data-theme="dark"] .intro p, [data-theme="dark"] .upload-copy p, [data-theme="dark"] .arabic-sentence,
+[data-theme="dark"] .book-meta, [data-theme="dark"] .settings-section p:not(.english-sentence):not(.arabic-sentence),
+[data-theme="dark"] .style-option small, [data-theme="dark"] .cache-status, [data-theme="dark"] .translation-source,
+[data-theme="dark"] .footnote, [data-theme="dark"] .page-status, [data-theme="dark"] .breadcrumbs,
+[data-theme="dark"] .page-kicker, [data-theme="dark"] .eyebrow, [data-theme="dark"] .overline { color: #a8b9a7; }
+[data-theme="dark"] .settings-section, [data-theme="dark"] .sentence-pair.new-paragraph,
+[data-theme="dark"] .style-option, [data-theme="dark"] .mobile-nav { border-color: #405247; }
+[data-theme="dark"] .arabic-sentence { border-color: #526b54; }
+[data-theme="dark"] .type-badge { background: #433c2b; border-color: #64563a; color: #e2ce9c; }
+[data-theme="dark"] .translation-button, [data-theme="dark"] .nav-buttons button:not(.next),
+[data-theme="dark"] .provider-row select, [data-theme="dark"] .provider-fields input { background: #304034; border-color: #4b6050; color: #d9e4d4; }
+[data-theme="dark"] .browse, [data-theme="dark"] .next, [data-theme="dark"] .translation-button.primary,
+[data-theme="dark"] .nav-buttons button.next { background: #45654b; border-color: #58775b; color: #fffdf3; }
+[data-theme="dark"] .provider-details summary, [data-theme="dark"] .provider-panel,
+[data-theme="dark"] .provider-fields small, [data-theme="dark"] .size-control { color: #b9cbb7; }
+[data-theme="dark"] .book-progress, [data-theme="dark"] .kicker-line { background: #405247; }
+[data-theme="dark"] .error, [data-theme="dark"] .library-warning { background: #49382b; border-color: #72543d; color: #f0d3ad; }
+[data-theme="dark"] .book-confirm { color: #f0d3ad; }
+[data-theme="dark"] .translation-button.danger { background: #8e412d; color: #fffdf3; }
+@media (max-width: 680px) { .settings-section { padding: 18px; } }
+.speech-settings { display: grid; gap: 12px; max-width: 420px; margin-top: 14px; }
+.speech-settings label { display: grid; gap: 5px; font-size: 13px; }
+.speech-settings select { padding: 8px; border: 1px solid #879487; border-radius: 8px; color: inherit; background: transparent; }
+.speech-settings input { accent-color: var(--palette-ink, #36583e); }
+.speech-settings button { justify-self: start; }

@@ -1,0 +1,92 @@
+.palette-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+.palette-option { display: grid; gap: 8px; position: relative; border: 1px solid #d8ddce; border-radius: 12px; padding: 13px; cursor: pointer; }
+.palette-option input { position: absolute; top: 10px; right: 10px; accent-color: var(--palette-ink, #36583e); }
+.palette-option:has(input:checked) { border-color: var(--palette-accent, #527457); box-shadow: inset 0 0 0 1px var(--palette-accent, #527457); }
+.palette-option strong { font-size: 14px; color: inherit; }
+.palette-swatches { display: flex; gap: 4px; padding-top: 6px; }
+.palette-swatches i { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #00000012; }
+[data-theme="dark"] .palette-option { border-color: #405247; }
+[data-theme="dark"] .palette-option:has(input:checked) { border-color: var(--palette-bright); box-shadow: inset 0 0 0 1px var(--palette-bright); }
+
+/* Forest retains the original workspace colors. Other palettes share these surface roles. */
+:root:not([data-palette="forest"]) {
+  --canvas: color-mix(in srgb, var(--palette-accent) 7%, #faf9f6);
+  --surface: color-mix(in srgb, var(--palette-accent) 3%, #fffdf8);
+  --surface-alt: color-mix(in srgb, var(--palette-accent) 9%, #fffdf8);
+  --soft: color-mix(in srgb, var(--palette-accent) 14%, #fffdf8);
+  --line: color-mix(in srgb, var(--palette-accent) 23%, #e6e3db);
+  --text: color-mix(in srgb, var(--palette-ink) 55%, #222629);
+  --muted: color-mix(in srgb, var(--palette-ink) 55%, #59615d);
+  --button: var(--palette-ink);
+  --button-text: #fffdf8;
+  --side: var(--palette-deep);
+  --side-active: color-mix(in srgb, var(--palette-accent) 38%, var(--palette-deep));
+  --side-line: color-mix(in srgb, var(--palette-bright) 27%, var(--palette-deep));
+  --side-text: color-mix(in srgb, var(--palette-bright) 45%, #fffdf8);
+  --highlight: var(--palette-ink);
+  background: var(--canvas);
+  color: var(--text);
+}
+:root:not([data-palette="forest"])[data-theme="dark"] {
+  --canvas: color-mix(in srgb, var(--palette-deep) 38%, #171b1b);
+  --surface: color-mix(in srgb, var(--palette-deep) 43%, #222726);
+  --surface-alt: color-mix(in srgb, var(--palette-deep) 52%, #303534);
+  --soft: color-mix(in srgb, var(--palette-accent) 24%, #292e2c);
+  --line: color-mix(in srgb, var(--palette-bright) 23%, #343a38);
+  --text: color-mix(in srgb, var(--palette-bright) 15%, #f0eee8);
+  --muted: color-mix(in srgb, var(--palette-bright) 24%, #b7beb9);
+  --button: var(--palette-bright);
+  --button-text: var(--palette-deep);
+  --side: color-mix(in srgb, var(--palette-deep) 70%, #101514);
+  --highlight: var(--palette-bright);
+}
+:root:not([data-palette="forest"]) .sidebar { background: var(--side); color: var(--side-text); }
+:root:not([data-palette="forest"]) :is(.brand-mark, .side-file, .side-active, .side-link:hover) {
+  background: var(--side-active); color: var(--side-text); border-color: var(--side-line);
+}
+:root:not([data-palette="forest"]) :is(.brand strong, .sidebar-bottom strong) { color: var(--side-text); }
+:root:not([data-palette="forest"]) :is(.brand span:not(.brand-mark), .side-label, .side-link, .side-document small, .sidebar-bottom p) { color: var(--side-text); }
+:root:not([data-palette="forest"]) :is(.side-divider, .sidebar-bottom) { border-color: var(--side-line); }
+:root:not([data-palette="forest"]) .side-divider { background: var(--side-line); }
+:root:not([data-palette="forest"]) :is(.active-dot, .eyebrow span) { background: var(--palette-accent); }
+:root:not([data-palette="forest"]) .active-dot { background: var(--palette-bright); }
+:root:not([data-palette="forest"]) .privacy-icon { color: var(--palette-bright); }
+:root:not([data-palette="forest"]) :is(.topbar, .mobile-nav, .reader-header, .reader-footer, .provider-panel) {
+  background: var(--surface-alt); border-color: var(--line);
+}
+:root:not([data-palette="forest"]) :is(.reader-card, .book-card, .settings-card, .vocab-card, .word-dialog) {
+  background: var(--surface); border-color: var(--line); color: var(--text);
+}
+:root:not([data-palette="forest"]) :is(.upload-zone, .library-empty) { background: var(--soft); border-color: var(--line); }
+:root:not([data-palette="forest"]) .upload-zone.dragging { border-color: var(--highlight); }
+:root:not([data-palette="forest"]) :is(h1, .upload-copy h2, .reader-header h2, .book-card h2, .library-empty h2,
+  .settings-section h2, .settings-section legend, .style-option strong, .breadcrumbs strong, .english-sentence, .prose, .vocab-heading h2) {
+  color: var(--text);
+}
+:root:not([data-palette="forest"]) :is(.intro p, .upload-copy p, .arabic-sentence, .book-meta, .style-option small,
+  .cache-status, .translation-source, .footnote, .page-status, .breadcrumbs, .page-kicker, .eyebrow, .overline,
+  .word-context, .word-meta, .word-hint, .empty, .settings-section p:not(.english-sentence):not(.arabic-sentence)) { color: var(--muted); }
+:root:not([data-palette="forest"]) :is(.upload-icon, .library-empty-icon, .document-icon, .page-number, .size-value,
+  .local-badge, .type-badge, .style-option:has(input:checked), .mobile-nav button[aria-current="page"]) {
+  background: var(--soft); color: var(--highlight); border-color: var(--line);
+}
+:root:not([data-palette="forest"]) :is(.settings-section, .style-option, .palette-option, .sentence-pair.new-paragraph,
+  .arabic-sentence, .mobile-nav, .book-card) { border-color: var(--line); }
+:root:not([data-palette="forest"]) :is(.book-progress, .kicker-line) { background: var(--line); }
+:root:not([data-palette="forest"]) .book-progress span { background: var(--palette-accent); }
+:root:not([data-palette="forest"]) :is(.translation-button, .nav-buttons button:not(.next), .provider-row select,
+  .provider-fields input, .word-dialog textarea, .vocab-search input) {
+  background: var(--surface-alt); border-color: var(--line); color: var(--text);
+}
+:root:not([data-palette="forest"]) :is(.browse, .nav-buttons button.next, .translation-button.primary, .word-toast) {
+  background: var(--button); border-color: var(--button); color: var(--button-text);
+}
+:root:not([data-palette="forest"]) :is(.browse:hover, .translation-button.primary:hover, .nav-buttons button.next:hover) { filter: brightness(1.08); }
+:root:not([data-palette="forest"]) :is(.provider-panel, .provider-details summary, .provider-fields small,
+  .size-control, .word-label, .vocab-search) { color: var(--muted); }
+:root:not([data-palette="forest"]) :is(.word-link:hover, .style-option:has(input:checked)) { background: var(--soft); }
+:root:not([data-palette="forest"]) :is(.size-control input, .style-option input, .palette-option input) { accent-color: var(--highlight); }
+:root:not([data-palette="forest"]) .toggle-control input:checked + span { background: var(--highlight); }
+:root:not([data-palette="forest"]) :is(.word-dialog, .vocab-card) { border-color: var(--line); }
+:root:not([data-palette="forest"]) .palette-option:has(input:checked) { border-color: var(--highlight); box-shadow: inset 0 0 0 1px var(--highlight); }
+:root:not([data-palette="forest"]) .translation-button.danger { background: #8e412d; color: #fffdf3; border-color: #8e412d; }
