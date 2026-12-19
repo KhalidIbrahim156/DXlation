@@ -307,7 +307,8 @@ function App() {
   }, [document.pages.length, view, selectedWord])
   useEffect(() => {
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      void navigator.serviceWorker.register(new URL('sw.js', import.meta.env.BASE_URL), { scope: import.meta.env.BASE_URL }).catch(() => {})
+      const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
+      void navigator.serviceWorker.register(new URL('sw.js', baseUrl), { scope: baseUrl.pathname }).catch(() => {})
     }
   }, [])
 
