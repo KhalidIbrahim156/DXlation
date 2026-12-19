@@ -80,7 +80,7 @@ Ollama requires a local installation and a downloaded model. Install [Ollama](ht
 
 ## Publish with GitHub Pages
 
-The repository includes a GitHub Actions workflow that builds and deploys the app from the `main` branch. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the deployment source. Push to `main`; when the workflow finishes, the app will be available at `https://<your-github-name>.github.io/<repository-name>/`. The workflow publishes only the static app and does not receive API keys.
+The repository includes a GitHub Actions workflow that builds and deploys the app from the `main` branch. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the deployment source. Push to `main`; when the workflow finishes, the app will be available at `https://<your-github-name>.github.io/<repository-name>/`. The current DXlation app is at [khalidibrahim156.github.io/DXlation](https://khalidibrahim156.github.io/DXlation/). The workflow publishes only the static app and does not receive API keys.
 
 ### Install on a phone
 
