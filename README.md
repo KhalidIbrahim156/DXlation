@@ -59,7 +59,7 @@ Use **Export backup** in Settings to download books, progress, vocabulary, revie
 
 Open **Settings** to adjust text size, enable dark mode, or choose Modern Standard Arabic or Egyptian Arabic. Preferences are saved in the browser. Each Arabic style uses its own translation cache. Changing style stops automatic translation until it is started again.
 
-Choose a color preset in Settings to preview it across the app. Forest, Ocean, Lavender, Amber and Crimson are available in both light and dark mode. The selected preset is saved locally.
+Choose a color preset in Settings to preview it across the app. Forest, Ocean, Lavender, Amber, Crimson, Sakura, Mint, Slate, Cocoa, Sky and Grape are available in both light and dark mode. The selected preset is saved locally.
 
 ## Vocabulary
 
