@@ -8,6 +8,7 @@ type Props = {
   onKey: (provider: CloudProvider, key: string) => void
   ollamaModel: string
   onOllamaModel: (model: string) => void
+  defaultOpen?: boolean
 }
 
 export function ProviderSettings(props: Props) {
@@ -20,7 +21,7 @@ export function ProviderSettings(props: Props) {
       </select>
     </div>
     <p className="word-meta">Choose the service used for translations and word lookups.</p>
-    <details className="provider-details" key={provider}>
+    <details className="provider-details" key={provider} open={props.defaultOpen}>
       <summary>Provider settings</summary>
       {provider === 'ollama'
         ? <div className="provider-fields">

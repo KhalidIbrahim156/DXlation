@@ -15,7 +15,7 @@ Open the URL printed by Vite. Choose **Browse files** or drop a PDF onto the upl
 
 ## Arabic translation
 
-Choose a **Translation provider** in the reader. Open **Provider settings** to enter a key for the current browser session. Session keys are held in memory and are cleared on refresh. Select **Translate page** to start automatic translation. The current page and the next two pages are translated using the selected provider. **Stop auto-translation** cancels pending requests. **Translate again** requests a fresh translation. **English only** and **Show Arabic** switch the display. The sample document includes offline translations.
+Choose a **Translation provider** in the reader or under **Settings → AI translation provider**. Enter your own API key in the password field; it stays in memory for the current browser session and clears when you refresh. Select **Translate page** to start automatic translation. The current page and the next two pages are translated using the selected provider. **Stop auto-translation** cancels pending requests. **Translate again** requests a fresh translation. **English only** and **Show Arabic** switch the display. The sample document includes offline translations.
 
 Translations are saved in IndexedDB and reused when the same page text, provider and model are selected again. Keys are excluded from cache identifiers. Changing provider or model stops automatic requests until translation is started again. If IndexedDB is unavailable, the reader falls back to memory.
 
@@ -65,7 +65,7 @@ Choose a color preset in Settings to preview it across the app. Forest, Ocean, L
 
 Select an English word in the reader to open its lookup dialog. Choose **Translate word** to send the word and its sentence to the selected provider, or enter a translation manually. **Add to vocabulary** saves the word, translation, sentence and book location in IndexedDB. Open **Vocabulary** to search or remove saved words. Entries are kept separately for each Arabic style.
 
-For personal local development, copy `.env.example` to `.env.local` and set any of `VITE_GEMINI_API_KEY`, `VITE_ANTHROPIC_API_KEY`, or `VITE_GROQ_API_KEY`. Restart Vite after editing the file. Vite embeds `VITE_` variables in browser builds, so never put a key in source, a public deployment, or a committed environment file. On the hosted public app, enter the provider key in Provider settings; it stays in memory for that browser session and is cleared on refresh. Calls go straight to the chosen provider. Claude may reject browser requests for some workspaces.
+For local development, you can copy `.env.example` to `.env.local` and set `VITE_GEMINI_API_KEY`, `VITE_ANTHROPIC_API_KEY`, or `VITE_GROQ_API_KEY`. Restart Vite after editing. Vite embeds `VITE_` variables in browser builds, so the in-app password field is safer for a public deployment: it keeps your key in memory for that session and clears it on refresh. Never put a key in source, a public deployment, or a committed environment file. Calls go straight from the browser to the chosen provider. Claude may reject browser requests for some workspaces.
 
 ### Providers
 

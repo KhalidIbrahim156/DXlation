@@ -3,10 +3,18 @@ import { defaultSettings } from './settings'
 import { palettes } from './palettes'
 import { SpeechSettings } from './SpeechSettings'
 import { BackupSettings } from './BackupSettings'
+import { ProviderSettings } from './ProviderSettings'
+import type { CloudProvider, Provider } from './providers'
 
-type Props = { settings: Settings; onChange: (settings: Settings) => void }
+type Props = {
+  settings: Settings; onChange: (settings: Settings) => void
+  provider: Provider; onProvider: (provider: Provider) => void
+  sessionKeys: Partial<Record<CloudProvider, string>>; configured: Partial<Record<CloudProvider, boolean>>
+  onKey: (provider: CloudProvider, key: string) => void
+  ollamaModel: string; onOllamaModel: (model: string) => void
+}
 
-export function ReaderSettings({ settings, onChange }: Props) {
+export function ReaderSettings({ settings, onChange, ...providerProps }: Props) {
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     onChange({ ...settings, [key]: value })
   }
@@ -17,6 +25,10 @@ export function ReaderSettings({ settings, onChange }: Props) {
   return <div className="content settings-content">
     <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reader settings</h1><p>Adjust the reading experience on this device.</p></div>
     <section className="settings-card">
+      <div className="settings-section"><h2>AI translation provider</h2>
+        <p>Choose an AI service and enter your own API key. The key is kept in memory for this session and is cleared when you refresh.</p>
+        <ProviderSettings {...providerProps} defaultOpen/>
+      </div>
       <SpeechSettings/>
       <BackupSettings/>
       <fieldset className="settings-section">
