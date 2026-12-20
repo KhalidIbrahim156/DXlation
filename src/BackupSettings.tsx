@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { createBackup, parseBackup, restoreBackup, type Backup } from './backup'
+import { createBackup, MAX_BACKUP_BYTES, parseBackup, restoreBackup, type Backup } from './backup'
 
 export function BackupSettings() {
   const input = useRef<HTMLInputElement>(null)
@@ -22,7 +22,12 @@ export function BackupSettings() {
     finally { setBusy(false) }
   }
   async function read(file: File) {
-    setBusy(true); setError(''); setMessage(''); setBackup(null)
+    setError(''); setMessage(''); setBackup(null)
+    if (file.size > MAX_BACKUP_BYTES) {
+      setError('Backup file is too large to import (maximum 200 MB).')
+      return
+    }
+    setBusy(true)
     try {
       setBackup(parseBackup(await file.text()))
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not read backup.') }
