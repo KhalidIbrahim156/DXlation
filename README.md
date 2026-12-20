@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite. Choose **Browse files** or drop a PDF onto the upload area. Use **Previous** and **Next**, or the left and right arrow keys, to change pages.
+Open the URL printed by Vite. Choose **Browse files** or drop a PDF onto the upload area. Use **Previous** and **Next**, the left and right arrow keys, or enter a page number in the footer and press Enter.
 
 ## 🌐 Translation providers
 

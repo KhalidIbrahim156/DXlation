@@ -100,6 +100,7 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size
 .reader-footer { border-top: 1px solid #e6e5d9; padding: 15px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #faf8ef; }
 .page-status { display: flex; align-items: center; gap: 8px; color: #687468; font-size: 13px; }
 .page-number { display: grid; place-items: center; min-width: 29px; height: 29px; padding: 0 6px; border: 1px solid #dedfce; background: #f0f0e3; color: #3c503d; border-radius: 7px; font-weight: 700; }
+.page-number-input { display: block; width: 40px; min-width: 40px; text-align: center; font: inherit; font-weight: 700; outline-offset: 2px; }
 .nav-buttons { display: flex; gap: 8px; }
 .nav-buttons button { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; border: 1px solid #d6d9cb; color: #405444; background: #fffdf7; }
 .nav-buttons button.next { background: #31513c; color: #fffdf3; border-color: #31513c; }

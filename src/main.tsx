@@ -55,6 +55,7 @@ function savedProvider(): Provider {
 function App() {
   const [document, setDocument] = useState<DocumentState>(sample)
   const [page, setPage] = useState(0)
+  const [pageDraft, setPageDraft] = useState('1')
   const [view, setView] = useState<View>('reader')
   const [settings, setSettings] = useState(loadSettings)
   const [settingsWarning, setSettingsWarning] = useState(false)
@@ -91,6 +92,7 @@ function App() {
   useReadingActivity(view === 'reader', annotationBookId, page)
   const annotationsChanged = () => setAnnotationRevision(n => n + 1)
   useEffect(() => { setBookSearch('') }, [document])
+  useEffect(() => { setPageDraft(String(page + 1)) }, [page])
 
   useEffect(() => {
     let active = true
@@ -282,6 +284,17 @@ function App() {
     touched.current = true
     setPage(p => Math.max(0, Math.min(document.pages.length - 1, p + delta)))
   }
+  function goToPage() {
+    const requested = Number(pageDraft)
+    if (!pageDraft.trim() || !Number.isFinite(requested)) {
+      setPageDraft(String(page + 1))
+      return
+    }
+    const next = Math.max(1, Math.min(document.pages.length, Math.trunc(requested)))
+    touched.current = true
+    setPage(next - 1)
+    setPageDraft(String(next))
+  }
   function changeProvider(next: Provider) {
     setProvider(next)
     try { localStorage.setItem('margin-provider', next) } catch { /* Storage may be unavailable. */ }
@@ -413,7 +426,11 @@ function App() {
               onPractice={text => { if (!busy) { setPracticeText(text); changeView('speaking') } }}/>
           </div>
           <footer className="reader-footer">
-            <div className="page-status" aria-live="polite"><span className="page-number">{page + 1}</span><span>of {document.pages.length} pages</span></div>
+            <div className="page-status" aria-live="polite"><input className="page-number page-number-input" type="text" inputMode="numeric" pattern="[0-9]*"
+              aria-label={`Current page, enter a number from 1 to ${document.pages.length}`} title="Enter a page number and press Enter"
+              value={pageDraft} onChange={e => setPageDraft(e.target.value)} onBlur={goToPage}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); goToPage(); e.currentTarget.blur() } }}/>
+              <span>of {document.pages.length} pages</span></div>
             <div className="nav-buttons"><button onClick={() => move(-1)} disabled={page === 0}><Icon name="left" size={17}/> Previous</button><button className="next" onClick={() => move(1)} disabled={page === document.pages.length - 1}>Next <Icon name="right" size={17}/></button></div>
           </footer>
         </section>
