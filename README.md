@@ -59,6 +59,8 @@ Open the URL printed by Vite. Choose **Browse files** or drop a PDF onto the upl
 
 Choose a **Translation provider** in the reader or under **Settings → AI translation provider**. Enter your own API key in the password field; it stays in memory for the current browser session and clears when you refresh. Select **Translate page** to start automatic translation. The current page and the next two pages are translated using the selected provider. **Stop auto-translation** cancels pending requests. **Translate again** requests a fresh translation. **English only** and **Show Arabic** switch the display. The sample document includes offline translations.
 
+AI-generated Arabic is shown in ordinary unvocalized spelling, without tashkeel. Older cached page translations are refreshed once under the updated translation prompt.
+
 Translations are saved in IndexedDB and reused when the same page text, provider and model are selected again. Keys are excluded from cache identifiers. Changing provider or model stops automatic requests until translation is started again. If IndexedDB is unavailable, the reader falls back to memory.
 
 ## 📚 Books and reading
