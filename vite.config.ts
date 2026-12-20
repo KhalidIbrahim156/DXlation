@@ -26,7 +26,7 @@ function offlineReader(): Plugin {
     },
     generateBundle(_, bundle) {
       const withBase = (path: string) => base + path.replace(/^\/+/, '')
-      const files = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
+      const files = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'dxlation-logo.png', 'dxlation-wordmark.png',
         ...Object.keys(bundle).filter(name => !name.endsWith('.map'))].map(withBase)
       const indexUrl = withBase('index.html')
       const version = 'margin-' + Date.now()

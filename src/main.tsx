@@ -329,7 +329,11 @@ function App() {
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className="app-shell flex min-h-screen">
     <aside className="sidebar">
-      <div className="brand"><span className="brand-mark"><Icon name="book" size={27}/></span><div><strong>DXlation</strong><span>Reading workspace</span></div></div>
+      <div className="brand">
+        <img className="brand-wordmark" src={`${import.meta.env.BASE_URL}dxlation-wordmark.png`} alt="DXlation"/>
+        <div className="brand-compact"><img className="brand-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt=""/>
+          <div><strong>DXlation</strong><span>Reading workspace</span></div></div>
+      </div>
       <div className="side-label">WORKSPACE</div>
       <nav className="side-nav" aria-label="Workspace">
         <button className={view === 'reader' ? 'side-active' : 'side-link'} aria-current={view === 'reader' ? 'page' : undefined} disabled={busy} onClick={() => changeView('reader')}><Icon name="reader" size={19}/> PDF reader {view === 'reader' && <span className="active-dot"/>}</button>

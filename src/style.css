@@ -14,7 +14,10 @@ button { font: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 button:focus-visible { outline: 3px solid #b48a3c; outline-offset: 3px; }
 .sidebar { width: 242px; flex: 0 0 242px; background: #203c31; color: #e7e9dc; padding: 32px 19px 23px; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; position: sticky; top: 0; align-self: flex-start; }
-.brand { display: flex; align-items: center; gap: 12px; padding: 0 5px 45px; }
+.brand { display: block; padding: 0 5px 34px; }
+.brand-wordmark { display: block; width: 166px; max-width: 100%; height: auto; border-radius: 8px; }
+.brand-compact { display: none; }
+.brand-icon { display: block; width: 36px; height: 36px; border-radius: 9px; object-fit: contain; }
 .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid #8b986f; border-radius: 13px; color: #f0d393; background: #304c3d; }
 .brand strong { display: block; font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; letter-spacing: -.9px; line-height: 1.1; color: #faf5e8; }
 .brand span:not(.brand-mark) { display: block; font-size: 11px; color: #b6c5b7; margin-top: 4px; }
@@ -139,7 +142,9 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size
   .app-shell { display: block; }
   .sidebar { height: auto; position: static; width: 100%; padding: 12px 18px; display: block; }
   .brand { padding: 0; }
-  .brand-mark { width: 36px; height: 36px; border-radius: 10px; }
+  .brand-wordmark { display: none; }
+  .brand-compact { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 36px; height: 36px; border-radius: 9px; }
   .brand strong { font-size: 22px; }
   .brand span:not(.brand-mark) { font-size: 10px; margin-top: 2px; }
   .side-label, .side-active, .side-divider, .side-document, .sidebar-bottom { display: none; }

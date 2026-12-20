@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="./public/icon-192.png" alt="DXlation app icon" width="88" height="88" />
-  <h1>DXlation</h1>
+  <img src="./public/dxlation-wordmark.png" alt="DXlation logo" width="360" />
   <p><strong>Read English books with Arabic, one sentence at a time.</strong></p>
   <p>
     <a href="https://khalidibrahim156.github.io/DXlation/"><strong>Open the app</strong></a>
