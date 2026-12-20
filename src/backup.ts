@@ -21,8 +21,12 @@ async function encode(blob: Blob): Promise<string> {
   }
   return chunks.join('')
 }
+export const MAX_BACKUP_BYTES = 200 * 1024 * 1024
+
 function decode(value: string, type: string): Blob {
-  const raw = atob(value)
+  let raw: string
+  try { raw = atob(value) }
+  catch { throw new Error('Backup contains invalid encoded file data.') }
   const bytes = Uint8Array.from(raw, char => char.charCodeAt(0))
   return new Blob([bytes], { type })
 }
