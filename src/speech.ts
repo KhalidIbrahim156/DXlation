@@ -1,11 +1,12 @@
 import { loadSpeechPreferences, type SpeechPreferences } from './speech-settings.ts'
+import { isNativeAndroid, nativeSpeech } from './native-speech'
 
 export function speechAvailable(): boolean {
-  return typeof window !== 'undefined' && !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function'
+  return isNativeAndroid || (typeof window !== 'undefined' && !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function')
 }
 
 export function englishVoices(): SpeechSynthesisVoice[] {
-  if (!speechAvailable()) return []
+  if (isNativeAndroid || !speechAvailable()) return []
   return window.speechSynthesis.getVoices().filter(voice => /^en([-_]|$)/i.test(voice.lang))
 }
 
@@ -41,6 +42,11 @@ export function englishUtterance(text: string, rate?: number, preferences: Speec
 
 export function speakEnglish(word: string, preferences?: SpeechPreferences): boolean {
   if (!speechAvailable() || !word.trim()) return false
+  if (isNativeAndroid) {
+    const settings = preferences ?? loadSpeechPreferences()
+    void nativeSpeech.speak({ text: word, rate: settings.rate, pitch: settings.pitch, volume: settings.volume }).catch(() => {})
+    return true
+  }
   try {
     const synthesis = window.speechSynthesis
     const utterance = englishUtterance(word, undefined, preferences)

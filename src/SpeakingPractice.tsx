@@ -3,6 +3,7 @@ import { compareSpeech, recognitionConstructor, type Recognition } from './speak
 import { listWords, type VocabularyWord } from './vocabulary'
 import { speakEnglish, speechAvailable } from './speech'
 import { Icon } from './icons'
+import { isNativeAndroid, nativeSpeech } from './native-speech'
 
 export function SpeakingPractice({ initialText }: { initialText: string }) {
   const [target, setTarget] = useState(initialText.slice(0, 500))
@@ -24,6 +25,13 @@ export function SpeakingPractice({ initialText }: { initialText: string }) {
   }, [])
 
   function start() {
+    if (isNativeAndroid && target.trim()) {
+      setError(''); setTranscript(''); setListening(true)
+      void nativeSpeech.recognize().then(result => setTranscript(result.text.trim().slice(0, 2000)))
+        .catch(err => setError(err instanceof Error ? err.message : 'Speech recognition failed.'))
+        .finally(() => setListening(false))
+      return
+    }
     if (!Constructor || !target.trim() || recognition.current) return
     setError(''); setTranscript('')
     const current = new Constructor()
@@ -59,11 +67,11 @@ export function SpeakingPractice({ initialText }: { initialText: string }) {
       <div className="book-actions">
         <button className="translation-button" disabled={!speechAvailable() || !target.trim() || listening} onClick={() => speakEnglish(target)}>
           <Icon name="volume" size={17}/> Listen to example</button>
-        {listening ? <button className="browse" onClick={() => recognition.current?.stop()}>Stop microphone</button>
-          : <button className="browse" disabled={!Constructor || !target.trim()} onClick={start}>Start microphone</button>}
+        {listening ? isNativeAndroid ? <button className="browse" disabled>Listening…</button> : <button className="browse" onClick={() => recognition.current?.stop()}>Stop microphone</button>
+          : <button className="browse" disabled={(!Constructor && !isNativeAndroid) || !target.trim()} onClick={start}>Start microphone</button>}
       </div>
       <p className="word-meta">Starting the microphone lets your browser's speech recognition service process audio. It may use an online service. DXlation does not save recordings.</p>
-      {!Constructor && <p role="alert">Speech recognition is unavailable in this browser.</p>}
+      {!Constructor && !isNativeAndroid && <p role="alert">Speech recognition is unavailable in this browser.</p>}
       {error && <div className="error" role="alert">{error}</div>}
       {comparison && <div className="flashcard-face" aria-live="polite">
         <strong>Text match · {comparison.score}%</strong><p>{transcript}</p>

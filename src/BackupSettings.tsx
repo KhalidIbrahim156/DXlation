@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import { createBackup, MAX_BACKUP_BYTES, parseBackup, restoreBackup, type Backup } from './backup'
+import { isNativeAndroid } from './native-speech'
+import { nativeFiles } from './native-files'
 
 export function BackupSettings() {
   const input = useRef<HTMLInputElement>(null)
@@ -12,13 +14,19 @@ export function BackupSettings() {
     setBusy(true); setError(''); setMessage('')
     try {
       const blob = await createBackup()
+      const filename = 'dxlation-backup-' + new Date().toISOString().slice(0, 10) + '.json'
+      if (isNativeAndroid) {
+        await nativeFiles.save({ filename, content: await blob.text() })
+        setMessage('Backup saved.')
+        return
+      }
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
-      link.href = url; link.download = 'dxlation-backup-' + new Date().toISOString().slice(0, 10) + '.json'
+      link.href = url; link.download = filename
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       setMessage('Backup prepared for download.')
-    } catch { setError('Could not create the backup. Check browser storage and available memory.') }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not create the backup. Check storage and available memory.') }
     finally { setBusy(false) }
   }
   async function read(file: File) {

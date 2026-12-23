@@ -58,7 +58,9 @@ self.addEventListener('fetch', event => {
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), offlineReader()],
-  base: loadEnv(mode, '.', '').VITE_BASE_PATH || '/',
+  envDir: mode === 'android' ? false : undefined,
+  envPrefix: mode === 'android' ? [] : 'VITE_',
+  base: mode === 'android' ? '/' : loadEnv(mode, '.', '').VITE_BASE_PATH || '/',
   build: { rollupOptions: { output: { assetFileNames: asset =>
     asset.names.includes('eng.traineddata.gz') ? 'assets/eng.traineddata.gz' : 'assets/[name]-[hash][extname]' } } },
 }))

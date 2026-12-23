@@ -319,7 +319,7 @@ function App() {
     return () => window.removeEventListener('keydown', keydown)
   }, [document.pages.length, view, selectedWord])
   useEffect(() => {
-    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    if (import.meta.env.PROD && import.meta.env.MODE !== 'android' && 'serviceWorker' in navigator) {
       const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
       void navigator.serviceWorker.register(new URL('sw.js', baseUrl), { scope: baseUrl.pathname }).catch(() => {})
     }

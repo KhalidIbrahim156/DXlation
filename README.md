@@ -129,6 +129,16 @@ DXlation has no backend and does not charge for app features. Books and personal
 
 The repository includes a GitHub Actions workflow that builds and deploys the app from the `main` branch. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the deployment source. Push to `main`; when the workflow finishes, the app will be available at `https://<your-github-name>.github.io/<repository-name>/`. The current DXlation app is at [khalidibrahim156.github.io/DXlation](https://khalidibrahim156.github.io/DXlation/). The workflow publishes only the static app and does not receive API keys.
 
+## 📱 Android APK
+
+Open **Actions → Build Android APK** in the repository, select a successful run, and download the **DXlation-Android-APK** artifact. Extract the ZIP to get `app-debug.apk`, then open it on your Android device to install it. Android may ask you to allow installations from the app used to open the file.
+
+The APK bundles the reader and its assets. Books and progress are stored in the Android app's local storage. Use **Settings → Export backup** to move them between the web version and Android. API keys remain session only.
+
+For a local build, install Android Studio with Android SDK 37 and Java 21, then run `npm ci` and `npm run android:sync`. In the `android` directory run `./gradlew assembleDebug` on macOS or Linux, or `./gradlew.bat assembleDebug` on Windows. The APK is in `android/app/build/outputs/apk/debug/`.
+
+GitHub builds a debug APK. Separate runs can use different debug signing keys, so Android may require uninstalling an older build before installing a newer one. Export a backup before uninstalling to keep your books and progress.
+
 ### 📲 Install on a phone
 
 Open the hosted URL on the phone. On Android, open Chrome’s menu and choose **Install app** or **Add to Home screen**. On iPhone, open the URL in Safari, tap **Share**, then **Add to Home Screen**. Open the app once while online so its interface can be cached for offline use. Cloud AI features still need internet and a provider key. Your books and settings are stored in that browser on that device; transfer them with **Settings → Export backup** on the computer and restore the file on the phone.
