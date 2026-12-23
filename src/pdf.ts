@@ -78,6 +78,12 @@ export async function extractPdf(file: File, progress: (done: number, total: num
   }
 }
 
+export async function countPdfPages(file: File): Promise<number> {
+  const task = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
+  try { return (await task.promise).numPages }
+  finally { await task.destroy() }
+}
+
 export async function recognizePdf(file: Blob, existing: string[], progress: (done: number, total: number) => void,
   cancelled: () => boolean): Promise<{ pages: string[]; lowConfidence: number[] }> {
   const task = getDocument({ data: new Uint8Array(await file.arrayBuffer()) })
