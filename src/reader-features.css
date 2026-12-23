@@ -1,0 +1,10 @@
+.book-translation-controls { margin: 12px 0 20px; }
+.book-translation-controls summary { cursor: pointer; font-weight: 600; }
+.book-translation-controls .translation-button { margin-top: 8px; }
+.book-translation-progress { display: grid; gap: 6px; margin-top: 10px; font-size: 14px; }
+.book-translation-progress progress { width: min(100%, 360px); }
+.inline-practice { margin: 12px 0 18px; padding: 14px; border: 1px solid #a8b99f; border-radius: 12px; background: #f3f5eb; color: #384338; font: 14px/1.5 system-ui, sans-serif; }
+.inline-practice .practice-target { margin: 8px 0; font: 18px/1.6 Georgia, serif; }
+.inline-practice .book-actions { flex-wrap: wrap; }
+.inline-practice .flashcard-face { margin-top: 10px; }
+:root[data-theme="dark"] .inline-practice { background: #27332a; color: #e0e8db; }

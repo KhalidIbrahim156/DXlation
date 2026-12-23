@@ -5,6 +5,7 @@ import { samplePages } from './sample'
 import { defaultModels, providerNames, providers, type Provider, type CloudProvider } from './providers'
 import { offlineAvailable } from './offline-model.ts'
 import { usePageTranslations } from './usePageTranslations'
+import { BookTranslationControls } from './BookTranslationControls'
 import { ProviderSettings } from './ProviderSettings'
 import { LibraryView } from './LibraryView'
 import { ReaderSettings } from './ReaderSettings'
@@ -31,6 +32,7 @@ import { findPalette } from './palettes'
 import { getBook, lastBook, saveBook, savePosition, updateBookPages, type Book } from './library'
 import '@fontsource/noto-naskh-arabic/arabic-400.css'
 import './style.css'
+import './reader-features.css'
 import './settings.css'
 import './vocabulary.css'
 import './palettes.css'
@@ -81,9 +83,10 @@ function App() {
   const [sessionKeys, setSessionKeys] = useState<Partial<Record<CloudProvider, string>>>({})
   const [ollamaModel, setOllamaModel] = useState(defaultModels.ollama)
   const apiKey = provider === 'ollama' || provider === 'offline' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
-  const { translations, sources, translating, error: translationError, storageWarning, automatic, start, stop } =
+  const { translations, sources, translating, error: translationError, storageWarning, automatic, start, stop, bookProgress, startBook, cancelBook } =
     usePageTranslations(document, page, { provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle })
   const input = useRef<HTMLInputElement>(null)
+  const translatingBook = bookProgress?.status === 'running' || bookProgress?.status === 'cancelling'
   const dragDepth = useRef(0)
   const request = useRef(0)
   const touched = useRef(false)
@@ -409,17 +412,19 @@ function App() {
             <div className="reader-tools">
               <div className="page-kicker"><Icon name="layers" size={15}/> {translations[page] && showArabic ? 'ENGLISH + ARABIC' : 'EXTRACTED TEXT'}</div>
               <div className="translation-actions">{document.pages[page] && (translations[page]
-                ? <button className="translation-button" onClick={() => setShowArabic(value => !value)}>{showArabic ? 'English only' : 'Show Arabic'}</button>
+                ? <button className="translation-button" aria-pressed={!showArabic} onClick={() => setShowArabic(value => !value)}>{showArabic ? 'Hide translations' : 'Show translations'}</button>
                 : null)}
                 {document.pages[page] && translations[page] && !automatic &&
                   <button className="translation-button" onClick={() => { setShowArabic(true); start(false) }}>Enable auto-translation</button>}
-                {document.pages[page] && <button className={'translation-button' + (!translations[page] ? ' primary' : '')} disabled={translating} onClick={() => { setShowArabic(true); start(!!translations[page]) }}>{translating ? 'Translating…' : translations[page] ? 'Translate again' : 'Translate page'}</button>}
+                {document.pages[page] && <button className={'translation-button' + (!translations[page] ? ' primary' : '')} disabled={translating || translatingBook} onClick={() => { setShowArabic(true); start(!!translations[page]) }}>{translating ? 'Translating…' : translations[page] ? 'Translate again' : 'Translate page'}</button>}
               </div>
             </div>
             <div className="cache-status">
               <span>{automatic ? 'Auto-translation on · next 2 pages prepared' : 'Translate to enable automatic preparation of the next 2 pages.'}</span>
-              {automatic && <button className="translation-button" onClick={stop}>Stop auto-translation</button>}
+              {automatic && <button className="translation-button" disabled={translatingBook} onClick={stop}>Stop auto-translation</button>}
             </div>
+            {!document.sample && <BookTranslationControls progress={bookProgress} total={document.pages.length} provider={providerNames[provider]}
+              onStart={() => { setShowArabic(true); void startBook() }} onCancel={cancelBook}/>}
             {sources[page] && <p className="translation-source">Translated with {providerNames[sources[page] as Provider]}</p>}
             {storageWarning && <p className="translation-source" role="status">Browser storage is unavailable. Translations will remain in memory for this session.</p>}
             {annotationWarning && <p className="translation-source" role="status">{annotationWarning}</p>}

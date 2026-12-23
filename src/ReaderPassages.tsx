@@ -7,6 +7,7 @@ import { Icon } from './icons'
 import { marksForSentence, type Annotation } from './annotations'
 import { loadSpeechPreferences, saveSpeechPreferences } from './speech-settings'
 import { findMatches } from './book-search'
+import { SpeakingPractice } from './SpeakingPractice'
 
 type Props = {
   text: string
@@ -24,6 +25,7 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   const [rate, setRate] = useState(() => loadSpeechPreferences().rate)
   const [listeningMode, setListeningMode] = useState(false)
   const [revealed, setRevealed] = useState<number | null>(null)
+  const [practiceIndex, setPracticeIndex] = useState<number | null>(null)
   const content = useRef<HTMLDivElement>(null)
   const texts = useMemo(() => sentences.map(sentence => sentence.en), [sentences])
 
@@ -38,6 +40,8 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   }, [playback.index, playback.status])
 
   const available = speechAvailable()
+  const practicePanel = (index: number) => practiceIndex === index && <SpeakingPractice key={index} initialText={sentences[index].en}
+    inline onClose={() => setPracticeIndex(null)} onOpenFull={() => { setPracticeIndex(null); onPractice(sentences[index].en) }}/>
   const playButton = (index: number) => <button type="button" className="sentence-play" data-no-selection
     disabled={!available} onClick={() => player.play(texts, index, true)} aria-label={'Read sentence ' + (index + 1)} title="Read this sentence">
     <Icon name="volume" size={16}/></button>
@@ -45,8 +49,8 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
     className={playback.index === index ? 'spoken-sentence' : undefined}>
     <WordText text={sentences[index].en} marks={marksForSentence(annotations, index)}
       matches={findMatches(sentences[index].en, search)} onWord={onWord}/>{playButton(index)}
-    <button type="button" className="sentence-play" data-no-selection onClick={() => onPractice(sentences[index].en)}
-      aria-label={'Practice sentence ' + (index + 1)} title="Practice speaking this sentence"><Icon name="mic" size={16}/></button>
+    <button type="button" className="sentence-play" data-no-selection onClick={() => setPracticeIndex(value => value === index ? null : index)}
+      aria-expanded={practiceIndex === index} aria-label={'Practice sentence ' + (index + 1)} title="Practice speaking this sentence"><Icon name="mic" size={16}/></button>
   </span>
 
   return <>
@@ -73,10 +77,13 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
             <div className={'sentence-pair' + (index > 0 && sentences[index - 1].paragraph !== sentence.paragraph ? ' new-paragraph' : '')} key={index}>
               <p className="english-sentence" lang="en" dir="ltr">{listeningMode && revealed !== index ? <button className="translation-button" onClick={() => setRevealed(index)}>Reveal sentence {index + 1}</button> : english(index)}</p>
               {translations[index]?.ar && <p className="arabic-sentence" lang="ar" dir="rtl">{translations[index].ar}</p>}
+              {practicePanel(index)}
             </div>)}</div>
         : <div className="prose">{Array.from(new Set(sentences.map(s => s.paragraph))).map(paragraph =>
-            <p key={paragraph} lang="en" dir="ltr">{sentences.map((sentence, index) => sentence.paragraph === paragraph
-              ? <span key={index}>{index > 0 && sentences[index - 1].paragraph === paragraph ? ' ' : ''}{english(index)}</span> : null)}</p>)}</div>}
+            <div key={paragraph}><p lang="en" dir="ltr">{sentences.map((sentence, index) => sentence.paragraph === paragraph
+              ? <span key={index}>{index > 0 && sentences[index - 1].paragraph === paragraph ? ' ' : ''}{english(index)}</span> : null)}</p>
+              {practiceIndex !== null && sentences[practiceIndex]?.paragraph === paragraph && practicePanel(practiceIndex)}
+            </div>)}</div>}
     </div>
     {!sentences.length && <p className="empty">No selectable text on this page.</p>}
   </>

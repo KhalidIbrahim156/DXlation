@@ -3,6 +3,7 @@ import { TranslationSession } from './translation-cache'
 import type { ProviderConfig } from './providers'
 import type { SentencePair } from './sentences'
 import { samplePairs } from './sample-ar'
+import { translateBook, type BookTranslationProgress } from './translate-book.ts'
 
 type DocumentPages = { pages: string[]; sample: boolean }
 
@@ -18,6 +19,10 @@ export function usePageTranslations(document: DocumentPages, page: number, confi
   const [translating, setTranslating] = useState(false)
   const [error, setError] = useState('')
   const [storageWarning, setStorageWarning] = useState(false)
+  const [bookProgress, setBookProgress] = useState<BookTranslationProgress | null>(null)
+  const bookController = useRef<AbortController | null>(null)
+  const visiblePage = useRef(page)
+  visiblePage.current = page
 
   useEffect(() => {
     let active = true
@@ -32,8 +37,11 @@ export function usePageTranslations(document: DocumentPages, page: number, confi
     setError('')
     setTranslating(false)
     setStorageWarning(false)
+    setBookProgress(null)
     return () => {
       active = false
+      bookController.current?.abort()
+      bookController.current = null
       current.close()
       if (session.current === current) session.current = null
     }
@@ -94,5 +102,33 @@ export function usePageTranslations(document: DocumentPages, page: number, confi
     setEnabled(null)
     setGeneration(n => n + 1)
   }
-  return { translations, sources, translating, error, storageWarning, automatic: !!enabled, start, stop }
+  async function startBook() {
+    const current = session.current
+    if (!current || bookController.current) return
+    const controller = new AbortController()
+    bookController.current = controller
+    let done = 0
+    setBookProgress({ done, total: document.pages.length, status: 'running' })
+    try {
+      const status = await translateBook(document.pages, index => current.translate(index), controller.signal, (count, index, pairs) => {
+        done = count
+        if (bookController.current !== controller) return
+        setBookProgress({ done, total: document.pages.length, status: controller.signal.aborted ? 'cancelling' : 'running' })
+        if (index === visiblePage.current && pairs.length) {
+          setTranslations(previous => ({ ...previous, [index]: pairs }))
+          setSources(previous => ({ ...previous, [index]: provider }))
+        }
+      })
+      if (bookController.current === controller) setBookProgress({ done, total: document.pages.length, status })
+    } catch (err) {
+      if (bookController.current === controller) setBookProgress({ done, total: document.pages.length, status: 'error',
+        message: `Page ${done + 1}: ${err instanceof Error ? err.message : 'Translation failed.'}` })
+    } finally { if (bookController.current === controller) bookController.current = null }
+  }
+  function cancelBook() {
+    bookController.current?.abort()
+    setBookProgress(previous => previous && { ...previous, status: 'cancelling' })
+  }
+  return { translations, sources, translating, error, storageWarning, automatic: !!enabled, start, stop,
+    bookProgress, startBook, cancelBook }
 }
