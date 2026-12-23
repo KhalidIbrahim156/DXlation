@@ -1,8 +1,9 @@
 import { env, pipeline } from '@huggingface/transformers'
 import wasmUrl from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url'
 import moduleUrl from '../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url'
+import { translateBatches } from './offline-batches'
 
-type Translator = (text: string, options?: { max_new_tokens: number }) => Promise<{ translation_text: string }[]>
+type Translator = (texts: string[], options: { max_new_tokens: number; num_beams: number; do_sample: boolean }) => Promise<{ translation_text: string }[]>
 let loaded: Promise<Translator> | undefined
 let loadedRoot = ''
 let queue: Promise<unknown> = Promise.resolve()
@@ -33,16 +34,7 @@ export function translateLocally(root: string, texts: string[], signal?: AbortSi
     const check = () => { if (signal?.aborted) throw new DOMException('Aborted', 'AbortError') }
     check()
     const translator = await getTranslator(root)
-    const results: string[] = []
-    for (const text of texts) {
-      check()
-      // The OPUS model requires a target-language token for Arabic.
-      const [output] = await translator('>>ara<< ' + text, { max_new_tokens: 512 })
-      check()
-      if (!output?.translation_text?.trim()) throw new Error('The offline model returned an empty translation.')
-      results.push(output.translation_text.trim())
-    }
-    return results
+    return translateBatches(texts, batch => translator(batch, { max_new_tokens: 512, num_beams: 1, do_sample: false }), signal)
   })
   queue = operation.catch(() => {})
   return operation
