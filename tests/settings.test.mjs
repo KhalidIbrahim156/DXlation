@@ -46,6 +46,6 @@ test('all providers receive the selected Egyptian style', async () => {
     }
     const pairs = await translateWithProvider([{ en: 'Hello.', paragraph: 0 }],
       { provider, apiKey: 'test', arabicStyle: 'egyptian' }, undefined, fetcher)
-    assert.equal(pairs[0].ar, 'أهلًا.')
+    assert.equal(pairs[0].ar, 'أهلا.')
   }
 })

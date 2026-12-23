@@ -6,3 +6,4 @@ dist/
 *.local
 *.tsbuildinfo
 .checkpoints/
+artifacts/

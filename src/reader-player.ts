@@ -1,6 +1,6 @@
 import { englishUtterance, speechAvailable, speechChunks } from './speech.ts'
 import { loadSpeechPreferences } from './speech-settings.ts'
-import { isNativeAndroid, nativeSpeech } from './native-speech'
+import { isNativeAndroid, nativeSpeech } from './native-speech.ts'
 
 export type Playback = { status: 'idle' | 'playing' | 'paused'; index: number | null; error: string }
 const idle: Playback = { status: 'idle', index: null, error: '' }

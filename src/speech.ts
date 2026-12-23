@@ -1,5 +1,5 @@
 import { loadSpeechPreferences, type SpeechPreferences } from './speech-settings.ts'
-import { isNativeAndroid, nativeSpeech } from './native-speech'
+import { isNativeAndroid, nativeSpeech } from './native-speech.ts'
 
 export function speechAvailable(): boolean {
   return isNativeAndroid || (typeof window !== 'undefined' && !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function')

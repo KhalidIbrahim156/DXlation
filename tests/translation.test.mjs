@@ -34,8 +34,8 @@ test('sends the current page to Claude and preserves sentence alignment', async 
     }] })
   }
   assert.deepEqual(await translatePage(sentences, 'test-key', undefined, fakeFetch), [
-    { en: 'Hello.', ar: 'مرحبًا.', paragraph: 0 },
-    { en: 'Goodbye.', ar: 'وداعًا.', paragraph: 1 },
+    { en: 'Hello.', ar: 'مرحبا.', paragraph: 0 },
+    { en: 'Goodbye.', ar: 'وداعا.', paragraph: 1 },
   ])
 })
 

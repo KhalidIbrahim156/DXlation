@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { createBackup, MAX_BACKUP_BYTES, parseBackup, restoreBackup, type Backup } from './backup'
-import { isNativeAndroid } from './native-speech'
-import { nativeFiles } from './native-files'
+import { isNativeAndroid } from './native-speech.ts'
+import { nativeFiles } from './native-files.ts'
 
 export function BackupSettings() {
   const input = useRef<HTMLInputElement>(null)

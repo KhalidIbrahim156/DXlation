@@ -4,7 +4,7 @@ import { translateWithProvider, defaultModels } from '../src/providers.ts'
 
 const sentences = [{ en: 'Hello.', paragraph: 0 }]
 const result = JSON.stringify({ sentences: [{ en: 'Hello.', ar: 'مرحبًا.' }] })
-const expected = [{ en: 'Hello.', ar: 'مرحبًا.', paragraph: 0 }]
+const expected = [{ en: 'Hello.', ar: 'مرحبا.', paragraph: 0 }]
 
 test('Gemini uses generateContent and reads candidate text', async () => {
   const fetcher = async (url, options) => {

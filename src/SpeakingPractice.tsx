@@ -3,7 +3,7 @@ import { compareSpeech, recognitionConstructor, type Recognition } from './speak
 import { listWords, type VocabularyWord } from './vocabulary'
 import { speakEnglish, speechAvailable } from './speech'
 import { Icon } from './icons'
-import { isNativeAndroid, nativeSpeech } from './native-speech'
+import { isNativeAndroid, nativeSpeech } from './native-speech.ts'
 
 export function SpeakingPractice({ initialText }: { initialText: string }) {
   const [target, setTarget] = useState(initialText.slice(0, 500))

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { englishVoices, speakEnglish, speechAvailable } from './speech'
 import { loadSpeechPreferences, saveSpeechPreferences, type SpeechPreferences } from './speech-settings'
-import { isNativeAndroid } from './native-speech'
+import { isNativeAndroid } from './native-speech.ts'
 
 export function SpeechSettings() {
   const [preferences, setPreferences] = useState(loadSpeechPreferences)
