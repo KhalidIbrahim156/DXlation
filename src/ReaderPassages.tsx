@@ -56,7 +56,7 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   </span>
 
   return <>
-    <div className="audio-controls" data-no-selection>
+    <div className="audio-controls" data-no-selection onClick={event => event.stopPropagation()}>
       <strong>Read aloud</strong>
       <button className="translation-button" onClick={() => { setListeningMode(value => !value); setRevealed(null) }} aria-pressed={listeningMode}>{listeningMode ? 'Exit listening mode' : 'Listening mode'}</button>
       {playback.status === 'idle'

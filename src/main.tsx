@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Icon } from './icons'
 import { samplePages } from './sample'
@@ -81,7 +81,6 @@ function App() {
   const [addFile, setAddFile] = useState<File | null>(null)
   const [addPageCount, setAddPageCount] = useState<number | null>(null)
   const [error, setError] = useState('')
-  const [dragging, setDragging] = useState(false)
   const [showArabic, setShowArabic] = useState(true)
   const [readerChrome, setReaderChrome] = useState(false)
   const [bookSearch, setBookSearch] = useState('')
@@ -107,7 +106,6 @@ function App() {
       setReaderChrome(true)
     }
   }, [document.id, view, startBook])
-  const dragDepth = useRef(0)
   const request = useRef(0)
   const addInspection = useRef(0)
   const touched = useRef(false)
@@ -252,6 +250,8 @@ function App() {
       if (id !== request.current) return
       if (!pages.some(p => p.trim())) {
         setPendingScan({ file, pages })
+        setDocument({ name: file.name.replace(/\.pdf$/i, ''), pages, sample: false })
+        setPage(0); setShowArabic(true); setReaderChrome(false)
         setError('')
       } else {
         try {
@@ -315,10 +315,6 @@ function App() {
     } else void openFile(file)
     e.target.value = ''
   }
-  function onDrop(e: DragEvent) {
-    e.preventDefault(); dragDepth.current = 0; setDragging(false)
-    if (!busy) void openFile(e.dataTransfer.files[0])
-  }
   function move(delta: number) {
     touched.current = true
     setPage(p => Math.max(0, Math.min(document.pages.length - 1, p + delta)))
@@ -373,25 +369,6 @@ function App() {
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}
       {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'convert' ? <ConverterView onBack={() => changeView('features')}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={() => changeView('library')} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView onOpen={id => void openBook(id)} onOpenChapters={id => { void openBook(id).then(() => setReaderChrome(true)) }} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
-        <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reading desk</h1><p>Read English books with Arabic translations, sentence by sentence.</p></div>
-        <section className={'upload-zone' + (dragging ? ' dragging' : '')}
-          onDragEnter={e => { e.preventDefault(); dragDepth.current++; setDragging(true) }}
-          onDragOver={e => e.preventDefault()}
-          onDragLeave={e => { e.preventDefault(); if (--dragDepth.current <= 0) setDragging(false) }}
-          onDrop={onDrop}>
-          <div className="upload-icon"><Icon name="upload" size={25}/></div>
-          <div className="upload-copy"><h2>{busy ? 'Extracting text…' : 'Open a PDF'}</h2><p>{busy ? (progress ? `Processing page ${progress.done} of ${progress.total}` : 'Loading document…') : 'Drag and drop a file here, or browse your device.'}</p></div>
-          <button className="browse" disabled={busy} onClick={() => input.current?.click()}><Icon name="file" size={17}/> Browse files</button>
-        </section>
-        {pendingScan && <section className="ocr-prompt"><h2>Scanned PDF detected</h2>
-          <p>Recognize English text locally to make this book readable.</p>
-          <button className="translation-button primary" disabled={busy} onClick={() => void runOcr()}>Run English OCR</button>
-          <button className="translation-button" disabled={busy} onClick={() => setPendingScan(null)}>Dismiss</button></section>}
-        {!pendingScan && document.id && document.pages.some(p => !p.trim()) &&
-          <button className="translation-button" disabled={busy} onClick={() => void runOcr()}>Recognize empty pages</button>}
-        {ocrRunning && <div className="ocr-prompt" role="status">Recognizing pages {progress ? progress.done + ' of ' + progress.total : '…'}
-          <button className="translation-button" onClick={() => { ocrCancelled.current = true }}>Cancel after current page</button></div>}
-        {ocrNotice && <p className="word-meta" role="status">{ocrNotice}</p>}
         {error && <div className="error" role="alert">{error}</div>}
         <section className="reader-card" ref={reading} aria-label="Extracted text reader">
           <div className="reader-header"><div className="document-heading"><span className="document-icon"><Icon name="file" size={22}/></span><div><div className="overline">CURRENT DOCUMENT</div><h2 title={document.name}>{document.name}</h2></div></div><span className="type-badge">{document.sample ? 'Sample' : 'PDF'}</span></div>
@@ -403,7 +380,10 @@ function App() {
             onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
           <ChapterNavigation key={document.id ?? document.name} bookId={document.id} pages={document.pages} page={page}
             onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
-          <div className="reading-area" key={page} onClick={() => setReaderChrome(value => !value)}>
+          <div className="reading-area" key={page} onClick={event => {
+            if ((event.target as HTMLElement).closest('button, input, select, [data-no-selection]')) return
+            setReaderChrome(value => !value)
+          }}>
             <div className="reader-tools" onClick={e => e.stopPropagation()}>
               <div className="page-kicker"><Icon name="layers" size={15}/> {translations[page] && showArabic ? 'ENGLISH + ARABIC' : 'EXTRACTED TEXT'}</div>
               <div className="translation-actions">{document.pages[page] && (translations[page]
@@ -412,6 +392,7 @@ function App() {
                 {document.pages[page] && translations[page] && !automatic &&
                   <button className="translation-button" onClick={() => { setShowArabic(true); start(false) }}>Enable auto-translation</button>}
                 {document.pages[page] && <button className={'translation-button' + (!translations[page] ? ' primary' : '')} disabled={translating || translatingBook} onClick={() => { setShowArabic(true); start(!!translations[page]) }}>{translating ? 'Translating…' : translations[page] ? 'Translate again' : 'Translate page'}</button>}
+                {(pendingScan || document.pages.some(text => !text.trim())) && <button className="translation-button" disabled={busy || ocrRunning} onClick={() => void runOcr()}>{ocrRunning ? 'Recognizing text…' : 'Recognize PDF text'}</button>}
               </div>
             </div>
             <div className="cache-status">
