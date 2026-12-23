@@ -5,13 +5,14 @@ import { BookCover } from './BookCover'
 
 type Props = {
   onOpen: (id: string) => void
+  onOpenChapters: (id: string) => void
   onAdd: () => void
   onRemoved: (id: string) => void
   onTranslateAll: (id: string) => void
   busy: boolean
 }
 
-export function LibraryView({ onOpen, onAdd, onRemoved, onTranslateAll, busy }: Props) {
+export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTranslateAll, busy }: Props) {
   const [books, setBooks] = useState<BookSummary[] | null>(null)
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<string | null>(null)
@@ -95,7 +96,7 @@ export function LibraryView({ onOpen, onAdd, onRemoved, onTranslateAll, busy }: 
           <div className="profile-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Read <Icon name="right" size={17}/></button>
             <button className="translation-button" onClick={() => onTranslateAll(book.id)} disabled={busy}>Translate all pages</button></div>
           <div className="profile-shortcuts"><button className="translation-button" onClick={() => { setProfileId(null); setSearchOpen(true) }}>Search by word</button>
-            <button className="translation-button" onClick={() => onOpen(book.id)}>Chapter navigation</button></div>
+            <button className="translation-button" onClick={() => onOpenChapters(book.id)}>Chapter navigation</button></div>
         </div>
       </section>
     })() : <div className="category-strip" aria-label="Book categories">
