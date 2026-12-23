@@ -52,7 +52,10 @@ export function FeatureHub({ onNavigate, showGuide }: { onNavigate: (view: View)
       <button key={feature.view} className={`feature-orb feature-orb-${index % 6}`} onClick={() => onNavigate(feature.view)}>
         <span className="orb-icon"><Icon name={feature.icon} size={27}/></span><strong>{feature.title}</strong>
       </button>)}
-      {Array.from({ length: 13 }, (_, index) => <span key={index} className={`water-bubble water-bubble-${index % 7}`} aria-hidden="true"/>)}
+      {Array.from({ length: 30 }, (_, index) => <span key={index} className="water-bubble" aria-hidden="true" style={{
+        left: `${(index * 47 + 11) % 94}%`, top: `${(index * 31 + 8) % 96}%`,
+        width: `${7 + index % 3 * 3}px`, height: `${7 + index % 3 * 3}px`, animationDelay: `${-index % 7}s`,
+      }}/>) }
     </div>
   </div>
 }
