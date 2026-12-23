@@ -15,5 +15,6 @@ export function historyDay(timestamp: number, now = new Date()): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1)
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  return +day === +today ? 'Today' : +day === +yesterday ? 'Yesterday' : day.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
+  const daysAgo = Math.round((+today - +day) / 86_400_000)
+  return daysAgo === 0 ? 'Today' : daysAgo === 1 ? 'Yesterday' : daysAgo < 7 ? `${daysAgo} days ago` : day.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
 }

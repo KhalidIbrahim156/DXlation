@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react'
 
-export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort'
+export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort' | 'trash'
 const paths: Record<IconName, React.ReactNode> = {
   history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3.5 2"/></>,
   spark: <><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
   sort: <><path d="M4 6h16M7 12h10m-7 6h4"/></>,
+  trash: <><path d="M4 7h16M10 11v7m4-7v7M6 7l1 14h10l1-14M9 7V4h6v3"/></>,
   home: <><path d="m3 11 9-8 9 8M5 10v10h14V10M9 20v-7h6v7"/></>,
   book: <><path d="M12 6.5C9 4.4 5.7 4.1 3 5.2v13c3.1-1.1 6.3-.7 9 1.3 2.7-2 5.9-2.4 9-1.3v-13c-2.7-1.1-6-.8-9 1.3Z"/><path d="M12 6.5v13"/></>,
   reader: <><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></>,
