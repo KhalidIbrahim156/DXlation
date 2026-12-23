@@ -8,3 +8,4 @@
 .inline-practice .book-actions { flex-wrap: wrap; }
 .inline-practice .flashcard-face { margin-top: 10px; }
 :root[data-theme="dark"] .inline-practice { background: #27332a; color: #e0e8db; }
+.google-attribution { display: block; margin: 4px 0 10px; font-size: 12px; }

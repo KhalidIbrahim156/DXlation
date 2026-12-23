@@ -27,7 +27,7 @@ export async function translationCacheKey(text: string, config: ProviderConfig):
     ? config.ollamaModel?.trim() || defaultModels.ollama
     : defaultModels[config.provider]
   // Keep the original key for MSA so earlier translations remain available.
-  const parts = ['translation-v2-unvocalized', config.provider, model, text]
+  const parts = ['translation-v2-unvocalized', config.provider === 'opus' ? 'offline' : config.provider, model, text]
   if (config.arabicStyle === 'egyptian') parts.push('egyptian')
   const bytes = new TextEncoder().encode(JSON.stringify(parts))
   const hash = await crypto.subtle.digest('SHA-256', bytes)

@@ -2,19 +2,20 @@ import type { Sentence, SentencePair } from './sentences'
 import { dictionaryInstruction, explanationInstruction, parseTranslation, removeArabicDiacritics, translatePage, translationInput, translationInstructionFor, translationSchema } from './translate.ts'
 import type { ArabicStyle } from './settings'
 import { offlineTranslate } from './offline-model.ts'
+import { translateNative } from './native-translation.ts'
 
-export const providers = ['gemini', 'claude', 'groq', 'ollama', 'offline'] as const
+export const providers = ['gemini', 'claude', 'groq', 'ollama', 'offline', 'opus'] as const
 export type Provider = typeof providers[number]
-export type CloudProvider = Exclude<Provider, 'ollama' | 'offline'>
+export type CloudProvider = Exclude<Provider, 'ollama' | 'offline' | 'opus'>
 export const providerNames: Record<Provider, string> = {
-  gemini: 'Gemini', claude: 'Claude', groq: 'Groq', ollama: 'Ollama (local)', offline: 'Offline translation',
+  gemini: 'Gemini', claude: 'Claude', groq: 'Groq', ollama: 'Ollama (local)', offline: 'Offline translation (Google ML Kit)', opus: 'Offline translation (OPUS-MT)',
 }
 export const defaultModels: Record<Provider, string> = {
   gemini: 'gemini-3.5-flash-lite',
   claude: 'claude-haiku-5-5',
   groq: 'qwen/qwen3.8-27b',
   ollama: 'qwen3:8b',
-  offline: 'Xenova/opus-mt-en-ar',
+  offline: 'google-mlkit-en-ar', opus: 'Xenova/opus-mt-en-ar',
 }
 export type ProviderConfig = { provider: Provider; apiKey?: string; ollamaModel?: string; arabicStyle?: ArabicStyle; wordContext?: string; explanationContext?: string; dictionaryContext?: string }
 
@@ -23,11 +24,11 @@ export async function translateWithProvider(
 ): Promise<SentencePair[]> {
   const { provider } = config
   if (!sentences.length) return []
-  if (provider === 'offline') {
+  if (provider === 'offline' || provider === 'opus') {
     if (config.explanationContext !== undefined || config.dictionaryContext !== undefined) {
       throw new Error('Offline translation cannot explain or define text. Choose an AI provider for this feature.')
     }
-    const translated = await offlineTranslate(sentences.map(sentence => sentence.en), signal)
+    const translated = await (provider === 'offline' ? translateNative : offlineTranslate)(sentences.map(sentence => sentence.en), signal)
     return sentences.map((sentence, i) => ({ ...sentence, ar: removeArabicDiacritics(translated[i]) }))
   }
   const key = config.apiKey?.trim() ?? ''

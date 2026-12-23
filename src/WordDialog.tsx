@@ -3,6 +3,7 @@ import { translateWithProvider, providerNames, type ProviderConfig } from './pro
 import { getWord, saveWord, type WordSelection } from './vocabulary'
 import { speakEnglish, speechAvailable } from './speech'
 import { Icon } from './icons'
+import { GoogleAttribution } from './GoogleAttribution'
 
 type Props = { selection: WordSelection; config: ProviderConfig; onClose: () => void; onSaved: () => void }
 
@@ -80,12 +81,13 @@ export function WordDialog({ selection, config, onClose, onSaved }: Props) {
       <label className="word-label" htmlFor="word-translation">Arabic translation</label>
       <textarea id="word-translation" lang="ar" dir="rtl" rows={2} value={translation} disabled={loading || working || saving}
         onChange={e => setTranslation(e.target.value)} placeholder="Enter a translation or request one from the provider"/>
-      <p className="word-meta">{config.provider === 'offline' ? 'Translation runs on this device. Dictionary details require an AI provider.' : config.provider === 'ollama' ? 'Lookup uses local Ollama.' : `Lookup sends this word and its sentence to ${providerNames[config.provider]}.`}</p>
+      {translation && config.provider === 'offline' && <GoogleAttribution/>}
+      <p className="word-meta">{config.provider === 'offline' || config.provider === 'opus' ? 'Translation runs on this device. Dictionary details require an AI provider.' : config.provider === 'ollama' ? 'Lookup uses local Ollama.' : `Lookup sends this word and its sentence to ${providerNames[config.provider]}.`}</p>
       {dictionary && <section className="dictionary-entry"><h3>Dictionary entry</h3><p lang="ar" dir="auto">{dictionary}</p></section>}
       {error && <div className="error" role="alert">{error}</div>}
       <div className="word-dialog-actions">
         <button className="translation-button" disabled={loading || working || saving} onClick={() => void lookup()}>{working ? 'Translating…' : 'Translate word'}</button>
-        <button className="translation-button" disabled={loading || working || saving || config.provider === 'offline'} onClick={() => void details()}>Dictionary details</button>
+        <button className="translation-button" disabled={loading || working || saving || config.provider === 'offline' || config.provider === 'opus'} onClick={() => void details()}>Dictionary details</button>
         <button className="translation-button primary" disabled={!translation.trim() || loading || working || saving} onClick={() => void save()}>
           {saving ? 'Saving…' : existing ? 'Update word' : 'Add to vocabulary'}
         </button>

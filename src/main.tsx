@@ -51,7 +51,7 @@ const envKeys: Record<CloudProvider, string> = {
 function savedProvider(): Provider {
   try {
     const value = localStorage.getItem('margin-provider')
-    return providers.find(p => p === value && (p !== 'offline' || offlineAvailable)) ?? 'gemini'
+    return providers.find(p => p === value && ((p !== 'offline' && p !== 'opus') || offlineAvailable)) ?? 'gemini'
   } catch { return 'gemini' }
 }
 
@@ -82,7 +82,7 @@ function App() {
   const [provider, setProvider] = useState<Provider>(savedProvider)
   const [sessionKeys, setSessionKeys] = useState<Partial<Record<CloudProvider, string>>>({})
   const [ollamaModel, setOllamaModel] = useState(defaultModels.ollama)
-  const apiKey = provider === 'ollama' || provider === 'offline' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
+  const apiKey = provider === 'ollama' || provider === 'offline' || provider === 'opus' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
   const { translations, sources, translating, error: translationError, storageWarning, automatic, start, stop, bookProgress, startBook, cancelBook } =
     usePageTranslations(document, page, { provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle })
   const input = useRef<HTMLInputElement>(null)
@@ -432,6 +432,7 @@ function App() {
             <p className="word-hint">Click a word to look it up, or select English text to translate it.</p>
             {translationError && <div className="error translation-error" role="alert">{translationError}</div>}
             <ReaderPassages text={document.pages[page] ?? ''} translations={showArabic ? translations[page] : undefined}
+              googleAttribution={sources[page] === 'offline'}
               annotations={annotations.filter(entry => entry.bookId === annotationBookId && entry.page === page)} search={bookSearch} onWord={selectWord}
               onPractice={text => { if (!busy) { setPracticeText(text); changeView('speaking') } }}/>
           </div>

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeSpeechPlugin.class);
         registerPlugin(NativeFilesPlugin.class);
         registerPlugin(OfflineModelPlugin.class);
+        registerPlugin(NativeTranslationPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

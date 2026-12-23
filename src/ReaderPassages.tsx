@@ -8,6 +8,7 @@ import { marksForSentence, type Annotation } from './annotations'
 import { loadSpeechPreferences, saveSpeechPreferences } from './speech-settings'
 import { findMatches } from './book-search'
 import { SpeakingPractice } from './SpeakingPractice'
+import { GoogleAttribution } from './GoogleAttribution'
 
 type Props = {
   text: string
@@ -16,9 +17,10 @@ type Props = {
   search: string
   onWord: (word: string, context: string) => void
   onPractice: (text: string) => void
+  googleAttribution?: boolean
 }
 
-export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice }: Props) {
+export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice, googleAttribution }: Props) {
   const sentences = useMemo(() => splitSentences(text), [text])
   const [playback, setPlayback] = useState<Playback>({ status: 'idle', index: null, error: '' })
   const [player] = useState(() => new ReaderPlayer(setPlayback))
@@ -72,6 +74,7 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
     </div>
     {playback.error && <p className="word-meta" role="alert">{playback.error}</p>}
     <div ref={content}>
+      {translations && googleAttribution && <GoogleAttribution/>}
       {translations
         ? <div className="bilingual">{sentences.map((sentence, index) =>
             <div className={'sentence-pair' + (index > 0 && sentences[index - 1].paragraph !== sentence.paragraph ? ' new-paragraph' : '')} key={index}>

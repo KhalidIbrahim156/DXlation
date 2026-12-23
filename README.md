@@ -131,6 +131,10 @@ The repository includes a GitHub Actions workflow that builds and deploys the ap
 
 ## 📱 Android APK
 
+Android offers **Offline translation (Google ML Kit)** and **Offline translation (OPUS-MT)**. For Google ML Kit, open **Settings → Translation provider → Provider settings** and download the Google model once. Translation then runs on the device without an API key. Arabic dialect selection is unavailable for both offline engines. Actual speed and quality depend on the device and text.
+
+Google ML Kit translations are powered by [Google Translate](https://translate.google.com/). Automatic translations may contain errors and carry no warranty of accuracy. See the [ML Kit translation usage guidelines](https://developers.google.com/ml-kit/language/translation/translation-terms).
+
 Open **Actions → Build Android APK** in the repository, select a successful run, and download the **DXlation-Android-APK** artifact. Extract the ZIP to get `app-debug.apk`, then open it on your Android device to install it. Android may ask you to allow installations from the app used to open the file.
 
 The APK bundles the reader and its assets. Books and progress are stored in the Android app's local storage. Use **Settings → Export backup** to move them between the web version and Android. API keys remain session only.

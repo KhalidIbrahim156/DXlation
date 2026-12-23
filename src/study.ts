@@ -3,7 +3,7 @@ import { removeArabicDiacritics } from './translate.ts'
 
 export async function askStudyAssistant(prompt: string, config: ProviderConfig, signal?: AbortSignal): Promise<string> {
   const { provider } = config
-  if (provider === 'offline') throw new Error('The offline model only translates. Choose an AI provider for study assistance.')
+  if (provider === 'offline' || provider === 'opus') throw new Error('The offline model only translates. Choose an AI provider for study assistance.')
   const key = config.apiKey?.trim() ?? ''
   if (provider !== 'ollama' && !key) throw new Error(`Add a ${providerNames[provider]} API key in Provider settings or .env.local.`)
   const language = config.arabicStyle === 'egyptian' ? 'Egyptian Arabic' : 'Modern Standard Arabic'
