@@ -135,7 +135,7 @@ Open **Actions → Build Android APK** in the repository, select a successful ru
 
 The APK bundles the reader and its assets. Books and progress are stored in the Android app's local storage. Use **Settings → Export backup** to move them between the web version and Android. API keys remain session only.
 
-For a local build, install Android Studio with Android SDK 37 and Java 21, then run `npm ci` and `npm run android:sync`. In the `android` directory run `./gradlew assembleDebug` on macOS or Linux, or `./gradlew.bat assembleDebug` on Windows. The APK is in `android/app/build/outputs/apk/debug/`.
+For a local build, install Android Studio with Android SDK 36 and Java 21, then run `npm ci` and `npm run android:sync`. In the `android` directory run `./gradlew assembleDebug` on macOS or Linux, or `./gradlew.bat assembleDebug` on Windows. The APK is in `android/app/build/outputs/apk/debug/`.
 
 GitHub builds a debug APK. Separate runs can use different debug signing keys, so Android may require uninstalling an older build before installing a newer one. Export a backup before uninstalling to keep your books and progress.
 
