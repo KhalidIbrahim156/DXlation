@@ -338,7 +338,7 @@ function App() {
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className="app-shell flex min-h-screen">
     <main className="main min-w-0 flex-1">
-      <WorkspaceHeader view={view} onNavigate={changeView} hasBook={!!document.id} disabled={busy}/>
+      <WorkspaceHeader onNavigate={changeView} disabled={busy}/>
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}

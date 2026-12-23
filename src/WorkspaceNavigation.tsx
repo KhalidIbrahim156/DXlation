@@ -9,24 +9,21 @@ const tabs: { view: View; label: string; icon: IconName; active: View[] }[] = [
   { view: 'settings', label: 'Settings', icon: 'settings', active: ['settings'] },
 ]
 
-export function WorkspaceHeader({ view, onNavigate, hasBook, disabled }: {
-  view: View; onNavigate: (view: View) => void; hasBook: boolean; disabled: boolean
+export function WorkspaceHeader({ onNavigate, disabled }: {
+  onNavigate: (view: View) => void; disabled: boolean
 }) {
   return <header className="workspace-header">
     <button className="workspace-brand" onClick={() => onNavigate('library')} disabled={disabled} aria-label="DXlation library">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt=""/><span><strong>DXlation</strong><small>Reading sanctuary</small></span>
+      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt=""/>
     </button>
-    {view !== 'reader' && <button className="continue-reading" disabled={disabled} onClick={() => onNavigate('reader')}>
-      <Icon name="book" size={18}/><span>{hasBook ? 'Continue reading' : 'Open reader'}</span>
-    </button>}
   </header>
 }
 
 export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View; onNavigate: (view: View) => void; disabled: boolean }) {
   return <nav className="sanctuary-nav" aria-label="Main navigation">{tabs.map(tab => {
     const active = tab.active.includes(view)
-    return <button key={tab.view} aria-current={active ? 'page' : undefined} disabled={disabled} onClick={() => onNavigate(tab.view)}>
-      <span className="nav-icon"><Icon name={tab.icon} size={23}/></span><span>{tab.label}</span>
+    return <button key={tab.view} aria-label={tab.label} title={tab.label} aria-current={active ? 'page' : undefined} disabled={disabled} onClick={() => onNavigate(tab.view)}>
+      <span className="nav-icon"><Icon name={tab.icon} size={24}/></span>
     </button>
   })}</nav>
 }
