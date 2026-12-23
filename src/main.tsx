@@ -83,8 +83,10 @@ function App() {
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
   const [showArabic, setShowArabic] = useState(true)
+  const [readerChrome, setReaderChrome] = useState(false)
   const [bookSearch, setBookSearch] = useState('')
   const [practiceText, setPracticeText] = useState('')
+  const translateBookAfterOpen = useRef<string | null>(null)
   const [pendingScan, setPendingScan] = useState<{ file: File; pages: string[] } | null>(null)
   const [ocrRunning, setOcrRunning] = useState(false)
   const [ocrNotice, setOcrNotice] = useState('')
@@ -97,6 +99,14 @@ function App() {
     usePageTranslations(document, page, { provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle })
   const input = useRef<HTMLInputElement>(null)
   const translatingBook = bookProgress?.status === 'running' || bookProgress?.status === 'cancelling'
+  useEffect(() => {
+    if (view === 'reader' && document.id && translateBookAfterOpen.current === document.id) {
+      translateBookAfterOpen.current = null
+      setShowArabic(true)
+      void startBook()
+      setReaderChrome(true)
+    }
+  }, [document.id, view, startBook])
   const dragDepth = useRef(0)
   const request = useRef(0)
   const addInspection = useRef(0)
@@ -169,6 +179,7 @@ function App() {
     setDocument(documentFromBook(book))
     setPage(Math.max(0, Math.min(book.currentPage, book.pages.length - 1)))
     setShowArabic(true)
+    setReaderChrome(false)
     setView('reader')
   }
 
@@ -355,13 +366,13 @@ function App() {
 
   return <SelectionTranslator config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
-    onAnnotationsChanged={annotationsChanged}><div className="app-shell flex min-h-screen">
+    onAnnotationsChanged={annotationsChanged}><div className={`app-shell flex min-h-screen${view === 'reader' ? (readerChrome ? ' reader-chrome-visible' : ' reader-chrome-hidden') : ''}`}>
     <main className="main min-w-0 flex-1">
-      <WorkspaceHeader onNavigate={changeView} disabled={busy}/>
+      {view !== 'reader' && <WorkspaceHeader onNavigate={changeView} disabled={busy}/>}
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}
-      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'convert' ? <ConverterView onBack={() => changeView('features')}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={() => changeView('library')} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView onOpen={id => void openBook(id)} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content">
+      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'convert' ? <ConverterView onBack={() => changeView('features')}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={() => changeView('library')} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView onOpen={id => void openBook(id)} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
         <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reading desk</h1><p>Read English books with Arabic translations, sentence by sentence.</p></div>
         <section className={'upload-zone' + (dragging ? ' dragging' : '')}
           onDragEnter={e => { e.preventDefault(); dragDepth.current++; setDragging(true) }}
@@ -392,8 +403,8 @@ function App() {
             onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
           <ChapterNavigation key={document.id ?? document.name} bookId={document.id} pages={document.pages} page={page}
             onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
-          <div className="reading-area" key={page}>
-            <div className="reader-tools">
+          <div className="reading-area" key={page} onClick={() => setReaderChrome(value => !value)}>
+            <div className="reader-tools" onClick={e => e.stopPropagation()}>
               <div className="page-kicker"><Icon name="layers" size={15}/> {translations[page] && showArabic ? 'ENGLISH + ARABIC' : 'EXTRACTED TEXT'}</div>
               <div className="translation-actions">{document.pages[page] && (translations[page]
                 ? <button className="translation-button" aria-pressed={!showArabic} onClick={() => setShowArabic(value => !value)}>{showArabic ? 'Hide translations' : 'Show translations'}</button>
@@ -434,7 +445,7 @@ function App() {
       {wordNotice && <div className="word-toast" role="status">{wordNotice}</div>}
       {selectedWord && <WordDialog selection={selectedWord} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
         onClose={() => setSelectedWord(null)} onSaved={() => { setSelectedWord(null); setWordNotice('Word saved to vocabulary.') }}/>}
-      <WorkspaceNavigation view={view} onNavigate={changeView} disabled={busy}/>
+      {view !== 'reader' || readerChrome ? <WorkspaceNavigation view={view} onNavigate={changeView} disabled={busy}/> : null}
     </main>
   </div></SelectionTranslator>
 }

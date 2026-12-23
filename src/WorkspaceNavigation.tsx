@@ -34,7 +34,6 @@ export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View
 const features: { view: View; title: string; description: string; icon: IconName }[] = [
   { view: 'convert', title: 'Converter', description: 'Turn a Word file into a PDF', icon: 'file' },
   { view: 'add', title: 'Add a file', description: 'Import a PDF to your library', icon: 'upload' },
-  { view: 'reader', title: 'PDF reader', description: 'Read and translate pages', icon: 'book' },
   { view: 'study', title: 'AI Summarize', description: 'Explore the current page', icon: 'layers' },
   { view: 'speaking', title: 'Speaking practice', description: 'Read aloud and compare', icon: 'mic' },
   { view: 'flashcards', title: 'Flashcards', description: 'Review saved words', icon: 'cards' },

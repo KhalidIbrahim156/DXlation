@@ -7,10 +7,11 @@ type Props = {
   onOpen: (id: string) => void
   onAdd: () => void
   onRemoved: (id: string) => void
+  onTranslateAll: (id: string) => void
   busy: boolean
 }
 
-export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
+export function LibraryView({ onOpen, onAdd, onRemoved, onTranslateAll, busy }: Props) {
   const [books, setBooks] = useState<BookSummary[] | null>(null)
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<string | null>(null)
@@ -26,6 +27,7 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
   })
   const [addingCategory, setAddingCategory] = useState(false)
   const [categoryName, setCategoryName] = useState('')
+  const [profileId, setProfileId] = useState<string | null>(null)
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -80,10 +82,26 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
       {searchOpen && <label className="search-field"><Icon name="search" size={18}/><input autoFocus type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>}
       {sortOpen && <label className="sort-field">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label>}
     </div>}
-    <div className="category-strip" aria-label="Book categories">
+    {profileId && visible.some(book => book.id === profileId) ? (() => {
+      const book = visible.find(item => item.id === profileId)!
+      const currentPage = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
+      const percent = book.pageCount > 1 ? Math.round(currentPage / (book.pageCount - 1) * 100) : 100
+      return <section className="book-profile" aria-label={`${book.title} book profile`}>
+        <button className="profile-back" onClick={() => setProfileId(null)}><Icon name="left" size={18}/> Back to library</button>
+        <div className="profile-cover"><BookCover book={book} onUpdate={updateCover}/></div>
+        <div className="profile-details"><span className="type-badge">PDF · {book.pageCount} pages</span><h2>{book.title}</h2>
+          <p>Reading progress · page {currentPage + 1} of {book.pageCount}</p>
+          <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
+          <div className="profile-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Read <Icon name="right" size={17}/></button>
+            <button className="translation-button" onClick={() => onTranslateAll(book.id)} disabled={busy}>Translate all pages</button></div>
+          <div className="profile-shortcuts"><button className="translation-button" onClick={() => { setProfileId(null); setSearchOpen(true) }}>Search by word</button>
+            <button className="translation-button" onClick={() => onOpen(book.id)}>Chapter navigation</button></div>
+        </div>
+      </section>
+    })() : <div className="category-strip" aria-label="Book categories">
       {['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
       <button className="add-category-chip" onClick={() => setAddingCategory(!addingCategory)} aria-label="Add category">+</button>
-    </div>
+    </div>}
     {addingCategory && <form className="category-form" onSubmit={e => { e.preventDefault(); addCategory() }}>
       <input aria-label="Category name" placeholder="Category name" maxLength={40} value={categoryName} onChange={e => setCategoryName(e.target.value)}/>
       <button className="browse" disabled={!categoryName.trim()}>Save</button><button type="button" className="translation-button" onClick={() => setAddingCategory(false)}>Cancel</button>
@@ -99,16 +117,16 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
           const page = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
           const percent = book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
           return <article className="book-card" key={book.id}>
-            <BookCover book={book} onUpdate={updateCover}/>
+            <div className="book-profile-open" role="button" tabIndex={0} onClick={() => setProfileId(book.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setProfileId(book.id) }} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover}/></div>
             <div className="book-card-heading"><span className="type-badge">PDF</span></div>
-            <h2 title={book.title}>{book.title}</h2>
+            <button className="book-title-open" onClick={() => setProfileId(book.id)}><h2 title={book.title}>{book.title}</h2></button>
             <p className="book-meta">Page {page + 1} of {book.pageCount}</p>
             <label className="book-category">Category <select value={book.category || 'Uncategorized'} onChange={e => void categorize(book.id, e.target.value)}>
               {categories.map(name => <option key={name}>{name}</option>)}</select></label>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
             {confirm === book.id
               ? <div className="book-confirm"><span>Remove the saved PDF and progress? Cached translations will remain.</span><div><button className="translation-button danger" disabled={removing} onClick={() => void remove(book.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div></div>
-              : <div className="book-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Resume <Icon name="right" size={16}/></button>
+              : <div className="book-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Read <Icon name="right" size={16}/></button>
                   <button className="translation-button" onClick={() => setConfirm(book.id)}>Remove</button></div>}
           </article>
         })}</div>}
