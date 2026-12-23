@@ -58,6 +58,10 @@ function savedProvider(): Provider {
   } catch { return 'gemini' }
 }
 
+function rgbFromHex(value: string): string {
+  return value.slice(1).match(/.{2}/g)?.map(part => Number.parseInt(part, 16)).join(', ') ?? '32, 60, 49'
+}
+
 function App() {
   const [document, setDocument] = useState<DocumentState>(sample)
   const [page, setPage] = useState(0)
@@ -132,6 +136,9 @@ function App() {
     root.style.setProperty('--palette-deep', palette.deep)
     root.style.setProperty('--palette-ink', palette.ink)
     root.style.setProperty('--palette-bright', palette.bright)
+    root.style.setProperty('--palette-deep-rgb', rgbFromHex(palette.deep))
+    root.style.setProperty('--palette-accent-rgb', rgbFromHex(palette.accent))
+    root.style.setProperty('--palette-bright-rgb', rgbFromHex(palette.bright))
     root.style.setProperty('--reader-size', settings.fontSize + 'px')
     setSettingsWarning(!saveSettings(settings))
   }, [settings])
