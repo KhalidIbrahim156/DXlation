@@ -93,12 +93,12 @@ export function BookCover({ book, onUpdate }: { book: BookSummary; onUpdate: (bo
     <div className="book-cover-frame" ref={frame}>
       {url ? <img src={url} alt="" className="book-cover-image"/> : <span className="book-cover-placeholder"><Icon name="book" size={32}/></span>}
     </div>
-    <div className="cover-actions">
+    <details className="cover-options"><summary>Cover options</summary><div className="cover-actions">
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
         onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void choose(file) }}/>
       <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}>Change cover</button>
       {book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}>Use PDF cover</button>}
-    </div>
+    </div></details>
     {error && <p className="cover-error" role="alert">{error}</p>}
   </>
 }

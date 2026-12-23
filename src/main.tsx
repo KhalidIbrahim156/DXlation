@@ -6,6 +6,9 @@ import { defaultModels, providerNames, providers, type Provider, type CloudProvi
 import { offlineAvailable } from './offline-model.ts'
 import { usePageTranslations } from './usePageTranslations'
 import { BookTranslationControls } from './BookTranslationControls'
+import { WorkspaceHeader, WorkspaceNavigation, FeatureHub, AddFileView, type View } from './WorkspaceNavigation'
+import { HistoryView } from './HistoryView'
+import { markHistoryOpened } from './reading-history'
 import { ProviderSettings } from './ProviderSettings'
 import { LibraryView } from './LibraryView'
 import { ReaderSettings } from './ReaderSettings'
@@ -36,9 +39,9 @@ import './reader-features.css'
 import './settings.css'
 import './vocabulary.css'
 import './palettes.css'
+import './sanctuary.css'
 
 type DocumentState = { id?: string; name: string; pages: string[]; sample: boolean; ocrLowConfidence?: number[] }
-type View = 'reader' | 'library' | 'vocabulary' | 'flashcards' | 'settings' | 'guide' | 'notes' | 'quiz' | 'statistics' | 'speaking' | 'study' | 'challenge'
 const sample: DocumentState = { name: 'A Quiet Morning', pages: samplePages, sample: true }
 function documentFromBook(book: Book): DocumentState {
   return { id: book.id, name: book.title, pages: book.pages, sample: false, ocrLowConfidence: book.ocrLowConfidence }
@@ -59,7 +62,7 @@ function App() {
   const [document, setDocument] = useState<DocumentState>(sample)
   const [page, setPage] = useState(0)
   const [pageDraft, setPageDraft] = useState('1')
-  const [view, setView] = useState<View>('reader')
+  const [view, setView] = useState<View>('library')
   const [settings, setSettings] = useState(loadSettings)
   const [settingsWarning, setSettingsWarning] = useState(false)
   const [selectedWord, setSelectedWord] = useState<WordSelection | null>(null)
@@ -143,13 +146,14 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (!document.id) return
+    if (!document.id || view !== 'reader') return
     void savePosition(document.id, page).catch(() => {
       setLibraryWarning('Could not save reading progress. Check browser storage space and permissions.')
     })
-  }, [document.id, page])
+  }, [document.id, page, view])
 
   function showBook(book: Book) {
+    markHistoryOpened(book.id)
     setDocument(documentFromBook(book))
     setPage(Math.max(0, Math.min(book.currentPage, book.pages.length - 1)))
     setShowArabic(true)
@@ -158,6 +162,7 @@ function App() {
 
   function changeView(next: View) {
     touched.current = true
+    if (next === 'reader' && document.id) markHistoryOpened(document.id)
     if (next !== 'reader' && automatic) stop()
     setView(next)
     window.scrollTo(0, 0)
@@ -332,52 +337,12 @@ function App() {
   return <SelectionTranslator config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className="app-shell flex min-h-screen">
-    <aside className="sidebar">
-      <div className="brand">
-        <img className="brand-wordmark" src={`${import.meta.env.BASE_URL}dxlation-wordmark.png`} alt="DXlation"/>
-        <div className="brand-compact"><img className="brand-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt=""/>
-          <div><strong>DXlation</strong><span>Reading workspace</span></div></div>
-      </div>
-      <div className="side-label">WORKSPACE</div>
-      <nav className="side-nav" aria-label="Workspace">
-        <button className={view === 'reader' ? 'side-active' : 'side-link'} aria-current={view === 'reader' ? 'page' : undefined} disabled={busy} onClick={() => changeView('reader')}><Icon name="reader" size={19}/> PDF reader {view === 'reader' && <span className="active-dot"/>}</button>
-        <button className={view === 'library' ? 'side-active' : 'side-link'} aria-current={view === 'library' ? 'page' : undefined} disabled={busy} onClick={() => changeView('library')}><Icon name="library" size={19}/> Book library {view === 'library' && <span className="active-dot"/>}</button>
-        <button className={view === 'vocabulary' ? 'side-active' : 'side-link'} aria-current={view === 'vocabulary' ? 'page' : undefined} disabled={busy} onClick={() => changeView('vocabulary')}><Icon name="vocabulary" size={19}/> Vocabulary {view === 'vocabulary' && <span className="active-dot"/>}</button>
-        <button className={view === 'flashcards' ? 'side-active' : 'side-link'} aria-current={view === 'flashcards' ? 'page' : undefined} disabled={busy} onClick={() => changeView('flashcards')}><Icon name="cards" size={19}/> Flashcards {view === 'flashcards' && <span className="active-dot"/>}</button>
-        <button className={view === 'notes' ? 'side-active' : 'side-link'} aria-current={view === 'notes' ? 'page' : undefined} disabled={busy} onClick={() => changeView('notes')}><Icon name="file" size={19}/> Highlights &amp; notes {view === 'notes' && <span className="active-dot"/>}</button>
-        <button className={view === 'quiz' ? 'side-active' : 'side-link'} aria-current={view === 'quiz' ? 'page' : undefined} disabled={busy} onClick={() => changeView('quiz')}><Icon name="quiz" size={19}/> Vocabulary quiz {view === 'quiz' && <span className="active-dot"/>}</button>
-        <button className={view === 'challenge' ? 'side-active' : 'side-link'} aria-current={view === 'challenge' ? 'page' : undefined} disabled={busy} onClick={() => changeView('challenge')}><Icon name="quiz" size={19}/> Daily challenge {view === 'challenge' && <span className="active-dot"/>}</button>
-        <button className={view === 'study' ? 'side-active' : 'side-link'} aria-current={view === 'study' ? 'page' : undefined} disabled={busy} onClick={() => changeView('study')}><Icon name="layers" size={19}/> AI study {view === 'study' && <span className="active-dot"/>}</button>
-        <button className={view === 'statistics' ? 'side-active' : 'side-link'} aria-current={view === 'statistics' ? 'page' : undefined} disabled={busy} onClick={() => changeView('statistics')}><Icon name="chart" size={19}/> Statistics {view === 'statistics' && <span className="active-dot"/>}</button>
-        <button className={view === 'speaking' ? 'side-active' : 'side-link'} aria-current={view === 'speaking' ? 'page' : undefined} disabled={busy} onClick={() => { setPracticeText(''); changeView('speaking') }}><Icon name="mic" size={19}/> Speaking practice {view === 'speaking' && <span className="active-dot"/>}</button>
-        <button className={view === 'settings' ? 'side-active' : 'side-link'} aria-current={view === 'settings' ? 'page' : undefined} disabled={busy} onClick={() => changeView('settings')}><Icon name="settings" size={19}/> Settings {view === 'settings' && <span className="active-dot"/>}</button>
-        {settings.workspaceGuide && <button className={view === 'guide' ? 'side-active' : 'side-link'} aria-current={view === 'guide' ? 'page' : undefined} disabled={busy} onClick={() => changeView('guide')}><Icon name="layers" size={19}/> Feature guide {view === 'guide' && <span className="active-dot"/>}</button>}
-      </nav>
-      <div className="side-divider"/>
-      <div className="side-label">OPEN DOCUMENT</div>
-      <div className="side-document"><span className="side-file"><Icon name="file" size={19}/></span><div><strong title={document.name}>{document.name}</strong><small>{document.sample ? 'Sample document' : 'Local PDF'}</small></div></div>
-      <div className="sidebar-bottom"><div className="privacy-icon"><Icon name="shield" size={21}/></div><div><strong>Local PDF files</strong><p>Cloud translation sends page text to your provider.</p></div></div>
-    </aside>
     <main className="main min-w-0 flex-1">
-      <header className="topbar"><div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={15}/><strong>{{ reader: 'PDF reader', library: 'Book library', vocabulary: 'Vocabulary', flashcards: 'Flashcards', notes: 'Highlights and notes', guide: 'Feature guide', settings: 'Settings', quiz: 'Vocabulary quiz', statistics: 'Statistics', speaking: 'Speaking practice', study: 'AI study assistant', challenge: 'Daily challenge' }[view]}</strong></div><span className="local-badge"><span/> Local workspace</span></header>
-      <nav className="mobile-nav" aria-label="Workspace">
-        <button aria-current={view === 'reader' ? 'page' : undefined} disabled={busy} onClick={() => changeView('reader')}><Icon name="reader" size={17}/> Reader</button>
-        <button aria-current={view === 'library' ? 'page' : undefined} disabled={busy} onClick={() => changeView('library')}><Icon name="library" size={17}/> Library</button>
-        <button aria-current={view === 'vocabulary' ? 'page' : undefined} disabled={busy} onClick={() => changeView('vocabulary')}><Icon name="vocabulary" size={17}/> Vocabulary</button>
-        <button aria-current={view === 'flashcards' ? 'page' : undefined} disabled={busy} onClick={() => changeView('flashcards')}><Icon name="cards" size={17}/> Flashcards</button>
-        <button aria-current={view === 'notes' ? 'page' : undefined} disabled={busy} onClick={() => changeView('notes')}><Icon name="file" size={17}/> Notes</button>
-        <button aria-current={view === 'quiz' ? 'page' : undefined} disabled={busy} onClick={() => changeView('quiz')}><Icon name="quiz" size={17}/> Quiz</button>
-        <button aria-current={view === 'challenge' ? 'page' : undefined} disabled={busy} onClick={() => changeView('challenge')}><Icon name="quiz" size={17}/> Daily</button>
-        <button aria-current={view === 'study' ? 'page' : undefined} disabled={busy} onClick={() => changeView('study')}><Icon name="layers" size={17}/> AI study</button>
-        <button aria-current={view === 'statistics' ? 'page' : undefined} disabled={busy} onClick={() => changeView('statistics')}><Icon name="chart" size={17}/> Stats</button>
-        <button aria-current={view === 'speaking' ? 'page' : undefined} disabled={busy} onClick={() => { setPracticeText(''); changeView('speaking') }}><Icon name="mic" size={17}/> Speaking</button>
-        <button aria-current={view === 'settings' ? 'page' : undefined} disabled={busy} onClick={() => changeView('settings')}><Icon name="settings" size={17}/> Settings</button>
-        {settings.workspaceGuide && <button aria-current={view === 'guide' ? 'page' : undefined} disabled={busy} onClick={() => changeView('guide')}><Icon name="layers" size={17}/> Guide</button>}
-      </nav>
+      <WorkspaceHeader view={view} onNavigate={changeView} hasBook={!!document.id} disabled={busy}/>
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}
-      {view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView onOpen={id => void openBook(id)} onAdd={() => input.current?.click()} onRemoved={onRemoved} busy={busy}/> : <div className="content">
+      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'add' ? <AddFileView onBrowse={() => input.current?.click()} busy={busy}/> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView onOpen={id => void openBook(id)} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content">
         <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reading desk</h1><p>Read English books with Arabic translations, sentence by sentence.</p></div>
         <section className={'upload-zone' + (dragging ? ' dragging' : '')}
           onDragEnter={e => { e.preventDefault(); dragDepth.current++; setDragging(true) }}
@@ -450,6 +415,7 @@ function App() {
       {wordNotice && <div className="word-toast" role="status">{wordNotice}</div>}
       {selectedWord && <WordDialog selection={selectedWord} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
         onClose={() => setSelectedWord(null)} onSaved={() => { setSelectedWord(null); setWordNotice('Word saved to vocabulary.') }}/>}
+      <WorkspaceNavigation view={view} onNavigate={changeView} disabled={busy}/>
     </main>
   </div></SelectionTranslator>
 }

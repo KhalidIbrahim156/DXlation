@@ -11,6 +11,7 @@ export type BookSummary = {
   lastOpenedAt: number
   cover?: Blob
   coverSource?: 'pdf' | 'custom'
+  category?: string
   ocrLowConfidence?: number[]
   chapters?: Chapter[]
 }
@@ -84,6 +85,10 @@ export function saveCover(id: string, cover: Blob, source: 'pdf' | 'custom', rep
       return updated
     })
   })
+}
+
+export function saveBookCategory(id: string, category: string): Promise<void> {
+  return enqueue(async () => { await books().update(id, { category: category.trim().slice(0, 40) || 'Uncategorized' }) })
 }
 
 export async function getBook(id: string): Promise<Book | undefined> {

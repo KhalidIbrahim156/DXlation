@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { listBooks, removeBook, type BookSummary } from './library'
+import { listBooks, removeBook, saveBookCategory, type BookSummary } from './library'
 import { Icon } from './icons'
 import { BookCover } from './BookCover'
 
@@ -15,6 +15,15 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<string | null>(null)
   const [removing, setRemoving] = useState(false)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('recent')
+  const [category, setCategory] = useState('All')
+  const [customCategories, setCustomCategories] = useState<string[]>(() => {
+    try { const value: unknown = JSON.parse(localStorage.getItem('dxlation-categories') ?? '[]'); return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [] }
+    catch { return [] }
+  })
+  const [addingCategory, setAddingCategory] = useState(false)
+  const [categoryName, setCategoryName] = useState('')
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -37,18 +46,45 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
     finally { setRemoving(false) }
   }
 
-  return <div className="content library-content">
-    <div className="library-intro">
-      <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Book library</h1><p>Your saved books and reading progress on this device.</p></div>
-      <button className="browse" onClick={onAdd} disabled={busy}><Icon name="upload" size={17}/> Add PDF</button>
+  const categories = [...new Set(['Uncategorized', ...customCategories, ...(books ?? []).map(book => book.category || 'Uncategorized')])]
+  function addCategory() {
+    const name = categoryName.trim().slice(0, 40)
+    if (!name || name.toLowerCase() === 'all') return
+    const next = [...new Set([...customCategories, name])]
+    try { localStorage.setItem('dxlation-categories', JSON.stringify(next)); setCustomCategories(next); setCategory(name); setAddingCategory(false); setCategoryName('') }
+    catch { setError('Could not save the category.') }
+  }
+  async function categorize(id: string, value: string) {
+    try {
+      await saveBookCategory(id, value)
+      setBooks(items => items?.map(book => book.id === id ? { ...book, category: value } : book) ?? [])
+    } catch { setError('Could not save the book category.') }
+  }
+  const visible = (books ?? []).filter(book => book.title.toLowerCase().includes(query.trim().toLowerCase()) &&
+    (category === 'All' || (book.category || 'Uncategorized') === category)).sort((a, b) =>
+      sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
+
+  return <div className="content library-content sanctuary-content">
+    <div className="library-scene"><div className="scene-copy"><div className="eyebrow"><span/> PERSONAL COLLECTION</div>
+      <h1>Book library</h1><p>{books === null ? 'Opening your collection…' : `${books.length} ${books.length === 1 ? 'book' : 'books'} in your collection`}</p></div>
+      <button className="browse" onClick={onAdd} disabled={busy}><Icon name="upload" size={17}/> Add file</button>
     </div>
+    <div className="collection-tools"><label className="search-field"><Icon name="search" size={18}/><input type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>
+      <label className="sort-field">Sort <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label></div>
+    <div className="category-strip" aria-label="Book categories">{['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      <button onClick={() => setAddingCategory(!addingCategory)}>+ Category</button></div>
+    {addingCategory && <form className="category-form" onSubmit={e => { e.preventDefault(); addCategory() }}>
+      <input aria-label="Category name" placeholder="Category name" maxLength={40} value={categoryName} onChange={e => setCategoryName(e.target.value)}/>
+      <button className="browse" disabled={!categoryName.trim()}>Save</button><button type="button" className="translation-button" onClick={() => setAddingCategory(false)}>Cancel</button>
+    </form>}
     {error && <div className="error" role="alert">{error}</div>}
     {books === null ? <p className="empty">Loading library…</p> : books.length === 0
       ? <section className="library-empty"><span className="library-empty-icon"><Icon name="library" size={28}/></span>
           <h2>No books yet</h2><p>Add a PDF to save it here and resume reading later.</p>
           <button className="browse" onClick={onAdd} disabled={busy}><Icon name="upload" size={17}/> Add PDF</button>
         </section>
-      : <div className="book-grid">{books.map(book => {
+      : !visible.length ? <p className="empty sanctuary-empty">No books match this search or category.</p>
+      : <div className="book-grid">{visible.map(book => {
           const page = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
           const percent = book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
           return <article className="book-card" key={book.id}>
@@ -56,6 +92,8 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
             <div className="book-card-heading"><span className="type-badge">PDF</span></div>
             <h2 title={book.title}>{book.title}</h2>
             <p className="book-meta">Page {page + 1} of {book.pageCount}</p>
+            <label className="book-category">Category <select value={book.category || 'Uncategorized'} onChange={e => void categorize(book.id, e.target.value)}>
+              {categories.map(name => <option key={name}>{name}</option>)}</select></label>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
             {confirm === book.id
               ? <div className="book-confirm"><span>Remove the saved PDF and progress? Cached translations will remain.</span><div><button className="translation-button danger" disabled={removing} onClick={() => void remove(book.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div></div>
