@@ -32,6 +32,7 @@ import { pageAnnotations, type Annotation } from './annotations'
 import type { WordSelection } from './vocabulary'
 import { loadSettings, saveSettings } from './settings'
 import { findPalette } from './palettes'
+import librarySceneUrl from './assets/library-scene.svg?url'
 import { getBook, lastBook, saveBook, savePosition, updateBookPages, type Book } from './library'
 import '@fontsource/noto-naskh-arabic/arabic-400.css'
 import './style.css'
@@ -139,6 +140,7 @@ function App() {
     root.style.setProperty('--palette-deep-rgb', rgbFromHex(palette.deep))
     root.style.setProperty('--palette-accent-rgb', rgbFromHex(palette.accent))
     root.style.setProperty('--palette-bright-rgb', rgbFromHex(palette.bright))
+    root.style.setProperty('--library-scene', `url("${librarySceneUrl}")`)
     root.style.setProperty('--reader-size', settings.fontSize + 'px')
     setSettingsWarning(!saveSettings(settings))
   }, [settings])

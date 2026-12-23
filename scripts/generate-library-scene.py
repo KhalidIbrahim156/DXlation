@@ -49,4 +49,4 @@ parts.append('''<path d="M0 360q130-22 260 2t260 0 260 2 260-4 160-2v82H0z" fill
 for x,y,r in [(1090,311,15),(1124,277,8),(1062,259,5),(1160,235,11),(1104,211,4),(1148,175,5),(1028,337,6),(51,370,7),(88,390,4)]:
     parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#bubble)" stroke="#b0e2d9" stroke-opacity=".4"/><path d="M{x-r*.65:.1f} {y:.1f}q0 -{r*.65:.1f} {r*.55:.1f} -{r*.75:.1f}" stroke="#e0ffff" stroke-opacity=".5" fill="none" stroke-linecap="round"/>')
 parts.append('<path fill="url(#fade)" d="M0 0h1200v440H0z"/></svg>')
-Path('public/library-scene.svg').write_text(''.join(parts), encoding='utf-8')
+Path('src/assets/library-scene.svg').write_text(''.join(parts), encoding='utf-8')
