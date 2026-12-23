@@ -16,6 +16,8 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
   const [confirm, setConfirm] = useState<string | null>(null)
   const [removing, setRemoving] = useState(false)
   const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [sortOpen, setSortOpen] = useState(false)
   const [sort, setSort] = useState('recent')
   const [category, setCategory] = useState('All')
   const [customCategories, setCustomCategories] = useState<string[]>(() => {
@@ -65,14 +67,23 @@ export function LibraryView({ onOpen, onAdd, onRemoved, busy }: Props) {
       sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
 
   return <div className="content library-content sanctuary-content">
-    <div className="library-scene"><div className="scene-copy"><div className="eyebrow"><span/> PERSONAL COLLECTION</div>
-      <h1>Book library</h1><p>{books === null ? 'Opening your collection…' : `${books.length} ${books.length === 1 ? 'book' : 'books'} in your collection`}</p></div>
-      <button className="browse" onClick={onAdd} disabled={busy}><Icon name="upload" size={17}/> Add file</button>
+    <div className="library-toolbar">
+      <div className="library-heading"><span className="library-heading-icon"><Icon name="library" size={22}/></span><h1>Library</h1>
+        <span className="library-count" aria-label={`${books?.length ?? 0} books`}>{books?.length ?? '…'}</span></div>
+      <div className="library-tools">
+        <button className="library-tool-button add-tool" onClick={onAdd} disabled={busy} aria-label="Add a file" title="Add a file"><Icon name="upload" size={23}/></button>
+        <button className="library-tool-button" onClick={() => setSearchOpen(!searchOpen)} aria-label="Search books" aria-expanded={searchOpen}><Icon name="search" size={22}/></button>
+        <button className="library-tool-button" onClick={() => setSortOpen(!sortOpen)} aria-label="Sort books" aria-expanded={sortOpen}><Icon name="sort" size={23}/></button>
+      </div>
     </div>
-    <div className="collection-tools"><label className="search-field"><Icon name="search" size={18}/><input type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>
-      <label className="sort-field">Sort <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label></div>
-    <div className="category-strip" aria-label="Book categories">{['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
-      <button onClick={() => setAddingCategory(!addingCategory)}>+ Category</button></div>
+    {(searchOpen || sortOpen) && <div className="library-tools-panel">
+      {searchOpen && <label className="search-field"><Icon name="search" size={18}/><input autoFocus type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>}
+      {sortOpen && <label className="sort-field">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label>}
+    </div>}
+    <div className="category-strip" aria-label="Book categories">
+      {['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      <button className="add-category-chip" onClick={() => setAddingCategory(!addingCategory)} aria-label="Add category">+</button>
+    </div>
     {addingCategory && <form className="category-form" onSubmit={e => { e.preventDefault(); addCategory() }}>
       <input aria-label="Category name" placeholder="Category name" maxLength={40} value={categoryName} onChange={e => setCategoryName(e.target.value)}/>
       <button className="browse" disabled={!categoryName.trim()}>Save</button><button type="button" className="translation-button" onClick={() => setAddingCategory(false)}>Cancel</button>
