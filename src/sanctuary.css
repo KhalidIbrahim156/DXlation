@@ -166,7 +166,7 @@
 .feature-orb-4 { align-self: center; margin-top: -4px; transform: translateX(-22px); }
 .feature-orb-5 { align-self: center; margin-top: -5px; transform: translateX(17px); }
 .orb-icon { color: var(--palette-bright, #a9c59e); }
-.water-bubble { position: absolute; z-index: 0; width: 11px; height: 11px; border-radius: 50%; background: #c3ebe03d; box-shadow: inset 0 0 5px #ffffff50; animation: bubble-rise 8s ease-in-out infinite alternate; }
+.water-bubble { position: absolute; z-index: 0; width: 11px; height: 11px; border-radius: 50%; background: rgba(var(--palette-bright-rgb, 169, 197, 158), .28); box-shadow: inset 0 0 5px rgba(255, 255, 255, .3); animation: bubble-rise 8s ease-in-out infinite alternate; }
 .water-bubble-0 { top: 8%; left: 67%; }.water-bubble-1 { top: 19%; left: 14%; width: 8px; height: 8px; animation-delay: -3s; }.water-bubble-2 { top: 34%; right: 12%; width: 14px; height: 14px; animation-delay: -5s; }.water-bubble-3 { top: 48%; left: 70%; animation-delay: -1s; }.water-bubble-4 { top: 62%; left: 9%; width: 8px; height: 8px; animation-delay: -4s; }.water-bubble-5 { top: 77%; right: 20%; width: 13px; height: 13px; animation-delay: -6s; }.water-bubble-6 { top: 91%; left: 40%; animation-delay: -2s; }
 @keyframes bubble-rise { from { transform: translateY(6px); opacity: .45; } to { transform: translateY(-12px); opacity: .9; } }
 .feature-orb:hover { filter: brightness(1.12); }
