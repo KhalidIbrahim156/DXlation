@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Icon } from './icons'
 import { samplePages } from './sample'
 import { defaultModels, providerNames, providers, type Provider, type CloudProvider } from './providers'
+import { offlineAvailable } from './offline-model.ts'
 import { usePageTranslations } from './usePageTranslations'
 import { ProviderSettings } from './ProviderSettings'
 import { LibraryView } from './LibraryView'
@@ -48,7 +49,7 @@ const envKeys: Record<CloudProvider, string> = {
 function savedProvider(): Provider {
   try {
     const value = localStorage.getItem('margin-provider')
-    return providers.find(p => p === value) ?? 'gemini'
+    return providers.find(p => p === value && (p !== 'offline' || offlineAvailable)) ?? 'gemini'
   } catch { return 'gemini' }
 }
 
@@ -79,7 +80,7 @@ function App() {
   const [provider, setProvider] = useState<Provider>(savedProvider)
   const [sessionKeys, setSessionKeys] = useState<Partial<Record<CloudProvider, string>>>({})
   const [ollamaModel, setOllamaModel] = useState(defaultModels.ollama)
-  const apiKey = provider === 'ollama' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
+  const apiKey = provider === 'ollama' || provider === 'offline' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
   const { translations, sources, translating, error: translationError, storageWarning, automatic, start, stop } =
     usePageTranslations(document, page, { provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle })
   const input = useRef<HTMLInputElement>(null)

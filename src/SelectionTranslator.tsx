@@ -103,7 +103,7 @@ function SelectionDialog({ text, context, action, source, config, onClose }: {
         {loading ? <p className="word-meta">{action === 'explain' ? 'Explaining…' : 'Translating…'}</p> : translation
           ? <p className="arabic-sentence selection-text" lang="ar" dir="rtl">{translation}</p> : null}
       </div>
-      <p className="word-meta">{config.provider === 'ollama' ? 'This request uses local Ollama.' : 'This request sends the selected text' + (action === 'explain' ? ' and its context' : '') + ' to ' + providerNames[config.provider] + '.'}</p>
+      <p className="word-meta">{config.provider === 'offline' ? 'Translation runs on this device.' : config.provider === 'ollama' ? 'This request uses local Ollama.' : 'This request sends the selected text' + (action === 'explain' ? ' and its context' : '') + ' to ' + providerNames[config.provider] + '.'}</p>
       {error && <div className="error" role="alert">{error}</div>}
       {notice && <p className="word-meta" role="status">{notice}</p>}
       <div className="word-dialog-actions">
@@ -161,7 +161,7 @@ export function SelectionTranslator({ children, config, source, workspaceEnabled
     style={{ left: selection.x, top: selection.y }} onPointerDown={e => e.preventDefault()}>
     <button onClick={() => open('translate')} disabled={selection.text.length > MAX_SELECTION}>
       {selection.text.length > MAX_SELECTION ? 'Selection too long' : 'Translate selection'}</button>
-    <button onClick={() => open('explain')} disabled={selection.text.length > MAX_SELECTION}>Explain context</button>
+    <button onClick={() => open('explain')} disabled={selection.text.length > MAX_SELECTION || config.provider === 'offline'}>Explain context</button>
     {selection.segments.length > 0 && <button onClick={mark}>Highlight / note</button>}
   </div>
 

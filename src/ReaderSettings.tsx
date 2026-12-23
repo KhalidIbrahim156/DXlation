@@ -25,8 +25,8 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
   return <div className="content settings-content">
     <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reader settings</h1><p>Adjust the reading experience on this device.</p></div>
     <section className="settings-card">
-      <div className="settings-section"><h2>AI translation provider</h2>
-        <p>Choose an AI service and enter your own API key. The key is kept in memory for this session and is cleared when you refresh.</p>
+      <div className="settings-section"><h2>Translation provider</h2>
+        <p>Choose a provider. Cloud API keys are kept in memory for this session. Android also offers an offline model.</p>
         <ProviderSettings {...providerProps} defaultOpen/>
       </div>
       <SpeechSettings/>
@@ -63,7 +63,7 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
       </div>
       <fieldset className="settings-section">
         <legend>Arabic translation style</legend>
-        <p>Each style has its own saved translations. Restart auto-translation after changing the style.</p>
+        <p>Each style has its own saved translations. The offline model supports Modern Standard Arabic only.</p>
         <div className="style-options">{styles.map(style => <label className="style-option" key={style.value}>
           <input type="radio" name="arabic-style" value={style.value} checked={settings.arabicStyle === style.value}
             onChange={() => update('arabicStyle', style.value)}/>

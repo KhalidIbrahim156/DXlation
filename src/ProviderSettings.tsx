@@ -1,4 +1,6 @@
 import { providers, providerNames, defaultModels, type Provider, type CloudProvider } from './providers'
+import { offlineAvailable } from './offline-model.ts'
+import { OfflineModelSettings } from './OfflineModelSettings'
 
 type Props = {
   provider: Provider
@@ -17,13 +19,13 @@ export function ProviderSettings(props: Props) {
     <div className="provider-row">
       <label htmlFor="provider">Translation provider</label>
       <select id="provider" value={provider} onChange={e => props.onProvider(e.target.value as Provider)}>
-        {providers.map(p => <option key={p} value={p}>{providerNames[p]}</option>)}
+        {providers.filter(p => p !== 'offline' || offlineAvailable).map(p => <option key={p} value={p}>{providerNames[p]}</option>)}
       </select>
     </div>
     <p className="word-meta">Choose the service used for translations and word lookups.</p>
     <details className="provider-details" key={provider} open={props.defaultOpen}>
       <summary>Provider settings</summary>
-      {provider === 'ollama'
+      {provider === 'offline' ? <OfflineModelSettings/> : provider === 'ollama'
         ? <div className="provider-fields">
             <label htmlFor="ollama-model">Local model</label>
             <input id="ollama-model" value={props.ollamaModel} placeholder={defaultModels.ollama}
