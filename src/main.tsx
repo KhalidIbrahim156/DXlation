@@ -377,17 +377,19 @@ function App() {
           <div className={`reader-topbar${readerChrome ? ' is-open' : ''}`} onClick={event => event.stopPropagation()}>
             <button className="reader-exit reader-top-icon" onClick={() => changeView('library')} aria-label="Exit reader and return to library" title="Exit reader"><Icon name="left" size={20}/></button>
             <div className="reader-chapter-title" title={chapterTitle}><strong>{chapterTitle}</strong><small>{document.name}</small></div>
-            <button className="reader-top-icon" aria-label={translations[page] ? (showArabic ? 'Hide translation' : 'Show translation') : 'Translate this page'} title={translations[page] ? 'Toggle translation' : 'Translate this page'} disabled={translating || translatingBook || busy}
-              onClick={() => {
-                if (!document.pages[page]?.trim() && (pendingScan || document.pages.some(text => !text.trim()))) { void runOcr(); return }
-                if (translations[page]) setShowArabic(value => !value)
-                else { setShowArabic(true); start(false) }
-              }}><Icon name="vocabulary" size={21}/></button>
-            <button className="reader-top-icon" aria-label="Toggle listening mode" aria-pressed={listeningMode} title="Listening mode" onClick={() => setListeningMode(value => !value)}><Icon name="headphones" size={21}/></button>
-            <BookSearch key={document.id ?? document.name} pages={document.pages} onSearch={setBookSearch}
-              onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
-            <ChapterNavigation key={document.id ?? document.name} bookId={document.id} pages={document.pages} page={page}
-              onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
+            <div className="reader-topbar-actions">
+              <button className="reader-top-icon" aria-label={translations[page] ? (showArabic ? 'Hide translation' : 'Show translation') : 'Translate this page'} title={translations[page] ? 'Toggle translation' : 'Translate this page'} disabled={translating || translatingBook || busy}
+                onClick={() => {
+                  if (!document.pages[page]?.trim() && (pendingScan || document.pages.some(text => !text.trim()))) { void runOcr(); return }
+                  if (translations[page]) setShowArabic(value => !value)
+                  else { setShowArabic(true); start(false) }
+                }}><Icon name="vocabulary" size={21}/></button>
+              <button className="reader-top-icon" aria-label="Toggle listening mode" aria-pressed={listeningMode} title="Listening mode" onClick={() => setListeningMode(value => !value)}><Icon name="headphones" size={21}/></button>
+              <BookSearch key={document.id ?? document.name} pages={document.pages} onSearch={setBookSearch}
+                onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
+              <ChapterNavigation key={document.id ?? document.name} bookId={document.id} pages={document.pages} page={page}
+                onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
+            </div>
           </div>
           <div className="reading-area" key={page} onClick={event => {
             if ((event.target as HTMLElement).closest('button, input, select, [data-no-selection]')) return

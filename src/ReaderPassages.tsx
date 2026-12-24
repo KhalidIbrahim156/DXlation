@@ -28,9 +28,12 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   const [player] = useState(() => new ReaderPlayer(setPlayback))
   const [rate, setRate] = useState(() => loadSpeechPreferences().rate)
   const [playerMinimized, setPlayerMinimized] = useState(false)
+  const [playerLocation, setPlayerLocation] = useState<{ x: number; y: number } | null>(null)
   const [revealed, setRevealed] = useState<number | null>(null)
   const [practiceIndex, setPracticeIndex] = useState<number | null>(null)
   const content = useRef<HTMLDivElement>(null)
+  const playerDrag = useRef<{ pointerId: number; startX: number; startY: number; centerX: number; centerY: number; moved: boolean } | null>(null)
+  const suppressPlayerClick = useRef(false)
   const texts = useMemo(() => sentences.map(sentence => sentence.en), [sentences])
 
   useEffect(() => {
@@ -47,6 +50,32 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   }, [playback.index, playback.status])
 
   const available = speechAvailable()
+  const playerPositionStyle = playerLocation ? { left: `${playerLocation.x}px`, top: `${playerLocation.y}px`, transform: 'translate(-50%, -50%)' } : undefined
+  function startPlayerDrag(event: React.PointerEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest('select')) return
+    const box = event.currentTarget.getBoundingClientRect()
+    playerDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+      centerX: playerLocation?.x ?? box.left + box.width / 2, centerY: playerLocation?.y ?? box.top + box.height / 2, moved: false }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  function movePlayerDrag(event: React.PointerEvent<HTMLElement>) {
+    const drag = playerDrag.current
+    if (!drag || drag.pointerId !== event.pointerId) return
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    drag.moved = true
+    setPlayerLocation({ x: Math.max(25, Math.min(window.innerWidth - 25, drag.centerX + dx)),
+      y: Math.max(25, Math.min(window.innerHeight - 25, drag.centerY + dy)) })
+  }
+  function finishPlayerDrag(event: React.PointerEvent<HTMLElement>) {
+    const drag = playerDrag.current
+    if (drag?.pointerId === event.pointerId) suppressPlayerClick.current = drag.moved
+    playerDrag.current = null
+  }
+  function capturePlayerClick(event: React.MouseEvent<HTMLElement>) {
+    if (!suppressPlayerClick.current) return
+    event.preventDefault(); event.stopPropagation(); suppressPlayerClick.current = false
+  }
   const practicePanel = (index: number) => practiceIndex === index && <SpeakingPractice key={index} initialText={sentences[index].en}
     inline onClose={() => setPracticeIndex(null)} onOpenFull={() => { setPracticeIndex(null); onPractice(sentences[index].en) }}/>
   const playButton = (index: number) => <button type="button" className="sentence-play" data-no-selection
@@ -61,7 +90,9 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   </span>
 
   return <>
-    {listeningMode && !playerMinimized && <div className="audio-controls" data-no-selection onClick={event => event.stopPropagation()}>
+    {listeningMode && !playerMinimized && <div className="audio-controls" data-no-selection style={playerPositionStyle}
+      onPointerDown={startPlayerDrag} onPointerMove={movePlayerDrag} onPointerUp={finishPlayerDrag} onPointerCancel={finishPlayerDrag}
+      onClickCapture={capturePlayerClick} onClick={event => event.stopPropagation()}>
       <button className="player-icon-button" aria-label="Exit listening mode" title="Exit listening mode" onClick={() => { onListeningModeChange(false); player.stop(); setRevealed(null) }}>×</button>
       <button className="player-icon-button" aria-label="Minimize listening controls" title="Minimize" onClick={() => setPlayerMinimized(true)}><Icon name="chevron" size={17}/></button>
       <button className="player-icon-button" aria-label={playback.status === 'playing' ? 'Pause reading' : 'Continue reading'} title={playback.status === 'playing' ? 'Pause' : 'Continue'} disabled={!available || !texts.length}
@@ -74,7 +105,9 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
         {[0.6, 0.75, 0.9, 1, 1.25, 1.5].map(value => <option key={value} value={value}>{value}×</option>)}
       </select></label>
     </div>}
-    {listeningMode && playerMinimized && <button className="player-minimized" data-no-selection aria-label="Show listening controls" title="Show listening controls" onClick={() => setPlayerMinimized(false)}>
+    {listeningMode && playerMinimized && <button className="player-minimized" data-no-selection aria-label="Show listening controls" title="Show listening controls" style={playerPositionStyle}
+      onPointerDown={startPlayerDrag} onPointerMove={movePlayerDrag} onPointerUp={finishPlayerDrag} onPointerCancel={finishPlayerDrag}
+      onClickCapture={capturePlayerClick} onClick={() => setPlayerMinimized(false)}>
       <span aria-hidden="true">{playback.status === 'playing' ? 'Ⅱ' : '▶'}</span></button>}
     {playback.error && <p className="word-meta" role="alert">{playback.error}</p>}
     <div ref={content}>
