@@ -13,7 +13,7 @@ export function BookSearch({ pages, onSearch, onPage }: {
     setResults(query ? searchPages(pages, query) : null)
   }
   return <details className="reader-search reader-search-menu">
-    <summary><Icon name="search" size={18}/><span>Search</span></summary>
+    <summary aria-label="Search this book"><Icon name="search" size={18}/><span>Search</span></summary>
     <form onSubmit={e => { e.preventDefault(); search() }}>
       <label>Search text <input type="search" value={input} onChange={e => setInput(e.target.value)} placeholder="Enter a word or phrase"/></label>
       <button className="translation-button primary" type="submit">Search</button>

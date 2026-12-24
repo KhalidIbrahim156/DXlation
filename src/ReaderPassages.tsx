@@ -18,14 +18,16 @@ type Props = {
   onWord: (word: string, context: string) => void
   onPractice: (text: string) => void
   googleAttribution?: boolean
+  listeningMode: boolean
+  onListeningModeChange: (enabled: boolean) => void
 }
 
-export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice, googleAttribution }: Props) {
+export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice, googleAttribution, listeningMode, onListeningModeChange }: Props) {
   const sentences = useMemo(() => splitSentences(text), [text])
   const [playback, setPlayback] = useState<Playback>({ status: 'idle', index: null, error: '' })
   const [player] = useState(() => new ReaderPlayer(setPlayback))
   const [rate, setRate] = useState(() => loadSpeechPreferences().rate)
-  const [listeningMode, setListeningMode] = useState(false)
+  const [playerMinimized, setPlayerMinimized] = useState(false)
   const [revealed, setRevealed] = useState<number | null>(null)
   const [practiceIndex, setPracticeIndex] = useState<number | null>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -35,6 +37,9 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
     player.stop()
     return () => player.stop()
   }, [player, sentences])
+  useEffect(() => {
+    if (!listeningMode) { player.stop(); setRevealed(null); setPlayerMinimized(false) }
+  }, [listeningMode, player])
 
   useEffect(() => {
     if (playback.status !== 'playing' || playback.index === null) return
@@ -56,22 +61,21 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
   </span>
 
   return <>
-    <div className="audio-controls" data-no-selection onClick={event => event.stopPropagation()}>
-      <strong>Read aloud</strong>
-      <button className="translation-button" onClick={() => { setListeningMode(value => !value); setRevealed(null) }} aria-pressed={listeningMode}>{listeningMode ? 'Exit listening mode' : 'Listening mode'}</button>
-      {playback.status === 'idle'
-        ? <button className="translation-button" disabled={!available || !texts.length} onClick={() => player.play(texts)}>Play page</button>
-        : <button className="translation-button" onClick={() => playback.status === 'paused' ? player.resume() : player.pause()}>
-            {playback.status === 'paused' ? 'Resume' : 'Pause'}</button>}
-      <button className="translation-button" disabled={playback.status === 'idle'} onClick={() => player.stop()}>Stop</button>
-      <label>Speed <select value={rate} onChange={e => {
+    {listeningMode && !playerMinimized && <div className="audio-controls" data-no-selection onClick={event => event.stopPropagation()}>
+      <button className="player-icon-button" aria-label="Exit listening mode" title="Exit listening mode" onClick={() => { onListeningModeChange(false); player.stop(); setRevealed(null) }}>×</button>
+      <button className="player-icon-button" aria-label="Minimize listening controls" title="Minimize" onClick={() => setPlayerMinimized(true)}><Icon name="chevron" size={17}/></button>
+      <button className="player-icon-button" aria-label={playback.status === 'playing' ? 'Pause reading' : 'Continue reading'} title={playback.status === 'playing' ? 'Pause' : 'Continue'} disabled={!available || !texts.length}
+        onClick={() => playback.status === 'playing' ? player.pause() : playback.status === 'paused' ? player.resume() : player.play(texts)}>
+        <span aria-hidden="true">{playback.status === 'playing' ? 'Ⅱ' : '▶'}</span></button>
+      <label><select aria-label="Reading speed" value={rate} onChange={e => {
         const value = Number(e.target.value); setRate(value); player.setRate(value)
         saveSpeechPreferences({ ...loadSpeechPreferences(), rate: value })
       }}>
         {[0.6, 0.75, 0.9, 1, 1.25, 1.5].map(value => <option key={value} value={value}>{value}×</option>)}
       </select></label>
-      {!available && <span>Speech is unavailable in this browser.</span>}
-    </div>
+    </div>}
+    {listeningMode && playerMinimized && <button className="player-minimized" data-no-selection aria-label="Show listening controls" title="Show listening controls" onClick={() => setPlayerMinimized(false)}>
+      <span aria-hidden="true">{playback.status === 'playing' ? 'Ⅱ' : '▶'}</span></button>}
     {playback.error && <p className="word-meta" role="alert">{playback.error}</p>}
     <div ref={content}>
       {translations && googleAttribution && <GoogleAttribution/>}

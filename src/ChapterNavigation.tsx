@@ -28,7 +28,7 @@ export function ChapterNavigation({ bookId, pages, page, onPage }: {
   }
   const chapters = outline?.length ? outline : detected
   return <details className="reader-search chapter-navigation" onToggle={e => { if (e.currentTarget.open) void load() }}>
-    <summary><Icon name="book" size={18}/><span>Chapters</span></summary>
+    <summary aria-label="Chapter navigation"><Icon name="book" size={18}/><span>Chapters</span></summary>
     <p className="word-meta">{loading ? 'Loading PDF outline…' : outline?.length ? 'PDF table of contents' :
       detected.length ? 'Headings detected in the text' : 'No chapter headings found. Jump to a page below.'}</p>
     {warning && <p className="word-meta" role="status">{warning}</p>}
