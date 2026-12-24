@@ -27,22 +27,29 @@ export function ChapterNavigation({ bookId, pages, page, onPage }: {
     finally { setLoading(false) }
   }
   const chapters = outline?.length ? outline : detected
-  return <details className="reader-search chapter-navigation" onToggle={e => { if (e.currentTarget.open) void load() }}>
+  return <details className="reader-search chapter-navigation" onToggle={e => {
+    if (e.currentTarget.open) {
+      document.querySelector('.reader-topbar .reader-search')?.removeAttribute('open')
+      void load()
+    }
+  }}>
     <summary aria-label="Chapter navigation"><Icon name="book" size={18}/><span>Chapters</span></summary>
-    <p className="word-meta">{loading ? 'Loading PDF outline…' : outline?.length ? 'PDF table of contents' :
-      detected.length ? 'Headings detected in the text' : 'No chapter headings found. Jump to a page below.'}</p>
-    {warning && <p className="word-meta" role="status">{warning}</p>}
-    {!!chapters.length && <nav className="chapter-list" aria-label="Chapters">{chapters.map((chapter, i) =>
-      <button key={i} style={{ paddingLeft: 10 + Math.min(chapter.depth, 6) * 14 }}
-        aria-current={chapter.page === page ? 'location' : undefined} onClick={() => onPage(chapter.page)}>
-        <span>{chapter.title}</span><small>Page {chapter.page + 1}</small></button>)}</nav>}
-    <form onSubmit={e => {
-      e.preventDefault()
-      const next = Number(jump)
-      if (Number.isInteger(next) && next >= 1 && next <= pages.length) onPage(next - 1)
-    }}>
-      <label>Go to page <input type="number" min={1} max={pages.length} required value={jump} onChange={e => setJump(e.target.value)}/></label>
-      <button className="translation-button" type="submit">Go</button>
-    </form>
+    <div className="reader-popover">
+      <p className="word-meta">{loading ? 'Loading PDF outline…' : outline?.length ? 'PDF table of contents' :
+        detected.length ? 'Headings detected in the text' : 'No chapter headings found. Jump to a page below.'}</p>
+      {warning && <p className="word-meta" role="status">{warning}</p>}
+      {!!chapters.length && <nav className="chapter-list" aria-label="Chapters">{chapters.map((chapter, i) =>
+        <button key={i} style={{ paddingLeft: 10 + Math.min(chapter.depth, 6) * 14 }}
+          aria-current={chapter.page === page ? 'location' : undefined} onClick={() => onPage(chapter.page)}>
+          <span>{chapter.title}</span><small>Page {chapter.page + 1}</small></button>)}</nav>}
+      <form onSubmit={e => {
+        e.preventDefault()
+        const next = Number(jump)
+        if (Number.isInteger(next) && next >= 1 && next <= pages.length) onPage(next - 1)
+      }}>
+        <label>Go to page <input type="number" min={1} max={pages.length} required value={jump} onChange={e => setJump(e.target.value)}/></label>
+        <button className="translation-button" type="submit">Go</button>
+      </form>
+    </div>
   </details>
 }
