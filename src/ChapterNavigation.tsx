@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { detectChapters, type Chapter } from './chapters'
 import { getBook, saveChapters } from './library'
+import { Icon } from './icons'
 
 export function ChapterNavigation({ bookId, pages, page, onPage }: {
   bookId?: string; pages: string[]; page: number; onPage: (page: number) => void
@@ -27,7 +28,7 @@ export function ChapterNavigation({ bookId, pages, page, onPage }: {
   }
   const chapters = outline?.length ? outline : detected
   return <details className="reader-search chapter-navigation" onToggle={e => { if (e.currentTarget.open) void load() }}>
-    <summary>Chapter navigation</summary>
+    <summary><Icon name="book" size={18}/><span>Chapters</span></summary>
     <p className="word-meta">{loading ? 'Loading PDF outline…' : outline?.length ? 'PDF table of contents' :
       detected.length ? 'Headings detected in the text' : 'No chapter headings found. Jump to a page below.'}</p>
     {warning && <p className="word-meta" role="status">{warning}</p>}

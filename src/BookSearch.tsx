@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { searchPages, type SearchResult } from './book-search'
+import { Icon } from './icons'
 
 export function BookSearch({ pages, onSearch, onPage }: {
   pages: string[]; onSearch: (query: string) => void; onPage: (page: number) => void
@@ -11,8 +12,8 @@ export function BookSearch({ pages, onSearch, onPage }: {
     onSearch(query)
     setResults(query ? searchPages(pages, query) : null)
   }
-  return <details className="reader-search">
-    <summary>Search this book</summary>
+  return <details className="reader-search reader-search-menu">
+    <summary><Icon name="search" size={18}/><span>Search</span></summary>
     <form onSubmit={e => { e.preventDefault(); search() }}>
       <label>Search text <input type="search" value={input} onChange={e => setInput(e.target.value)} placeholder="Enter a word or phrase"/></label>
       <button className="translation-button primary" type="submit">Search</button>
