@@ -620,3 +620,21 @@
 }
 @keyframes ambient-float { from { transform: translate(0, 0); } to { transform: translate(4px, -10px); } }
 @media (prefers-reduced-motion: reduce) { .ambient-bubbles span { animation: none; } }
+
+.create-book-button, .custom-book-form { margin: 12px 0; }
+.profile-section { display: grid; gap: 9px; width: 100%; padding-top: 14px; border-top: 1px solid var(--room-line); }
+.profile-section h3 { margin: 0; font-size: 19px; }
+.profile-section .book-category-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.book-category-chips button { padding: 7px 11px; border: 1px solid var(--room-line); border-radius: 99px; background: var(--panel-soft); color: var(--room-ink); }
+.book-category-chips button[aria-pressed="true"] { background: var(--room-button); border-color: var(--room-button); color: var(--room-button-text); }
+.profile-section .category-form { flex-wrap: wrap; margin: 0; }
+.profile-section .category-form input { flex: 1 1 130px; width: auto; padding: 8px 10px; }
+.custom-chapter-list { display: grid; gap: 6px; }
+.custom-chapter-list > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 9px; background: var(--panel-soft); }
+.custom-chapter-list span { min-width: 0; overflow-wrap: anywhere; }
+.custom-chapter-form, .custom-chapter-form label { display: grid; gap: 7px; }
+.custom-chapter-form { gap: 12px; }
+.custom-chapter-form input, .custom-chapter-form textarea {
+  width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--room-line); border-radius: 9px;
+  background: var(--panel-soft); color: var(--room-ink);
+}

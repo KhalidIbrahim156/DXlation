@@ -57,7 +57,7 @@ export function BookCover({ book, onUpdate, expandedActions = false, hideOptions
   }
 
   useEffect(() => {
-    if (book.cover || !frame.current) return
+    if (book.kind === 'custom' || book.cover || !frame.current) return
     let started = false
     const start = () => {
       if (started) return
@@ -73,7 +73,7 @@ export function BookCover({ book, onUpdate, expandedActions = false, hideOptions
     return () => observer.disconnect()
     // The book ID and cover determine whether a thumbnail is needed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book.id, book.cover])
+  }, [book.id, book.cover, book.kind])
 
   async function choose(file: File) {
     setBusy(true); setError('')
@@ -99,7 +99,7 @@ export function BookCover({ book, onUpdate, expandedActions = false, hideOptions
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
         onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void choose(file) }}/>
       <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}><Icon name="upload" size={16}/> Change cover</button>
-      {book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}><Icon name="file" size={16}/> Use PDF cover</button>}
+      {book.kind !== 'custom' && book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}><Icon name="file" size={16}/> Use PDF cover</button>}
     </div></div>}
     {error && <p className="cover-error" role="alert">{error}</p>}
   </>

@@ -66,6 +66,8 @@ export function parseBackup(text: string): Backup {
   if (!object(value) || value.format !== 'dxlation-backup' || value.version !== 1 || !object(value.vocabulary) ||
     !arrayOf(value.books, b => object(b) && string(b.id) && string(b.title) && string(b.filename) &&
       string(b.pdfBase64) && arrayOf(b.pages, string) && number(b.pageCount) && b.pageCount === b.pages.length &&
+      (b.kind === undefined || b.kind === 'pdf' || b.kind === 'custom') &&
+      (b.categories === undefined || arrayOf(b.categories, string)) &&
       number(b.currentPage) && b.currentPage < b.pageCount && number(b.addedAt) && number(b.lastOpenedAt) &&
       (b.ocrLowConfidence === undefined || arrayOf(b.ocrLowConfidence, n => number(n) && Number.isInteger(n) && n >= 1 && n <= (b.pageCount as number))) &&
       (b.chapters === undefined || arrayOf(b.chapters, c => object(c) && string(c.title) && number(c.page) &&
@@ -86,7 +88,11 @@ export async function restoreBackup(data: Backup, restoreSettings: boolean) {
   for (const item of data.books) {
     const { pdfBase64, coverBase64, coverType, ...summary } = item
     const pdf = decode(pdfBase64, 'application/pdf')
-    if (await bookId(pdf) !== item.id) throw new Error('A PDF failed its identity check.')
+    if (item.kind === 'custom') {
+      if (!/^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) || pdfBase64 !== '') {
+        throw new Error('A custom book has invalid file data.')
+      }
+    } else if (await bookId(pdf) !== item.id) throw new Error('A PDF failed its identity check.')
     const cover = coverBase64 ? decode(coverBase64, /^image\/(png|jpeg|webp|gif)$/.test(coverType ?? '') ? coverType! : 'image/webp') : undefined
     books.push({ ...summary, pdf, ...(cover ? { cover } : {}) })
   }

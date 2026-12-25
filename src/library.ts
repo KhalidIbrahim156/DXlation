@@ -12,6 +12,8 @@ export type BookSummary = {
   cover?: Blob
   coverSource?: 'pdf' | 'custom'
   category?: string
+  categories?: string[]
+  kind?: 'pdf' | 'custom'
   ocrLowConfidence?: number[]
   chapters?: Chapter[]
 }
@@ -89,6 +91,53 @@ export function saveCover(id: string, cover: Blob, source: 'pdf' | 'custom', rep
 
 export function saveBookCategory(id: string, category: string): Promise<void> {
   return enqueue(async () => { await books().update(id, { category: category.trim().slice(0, 40) || 'Uncategorized' }) })
+}
+
+export function bookCategories(book: BookSummary): string[] {
+  return book.categories ?? (book.category && book.category !== 'Uncategorized' ? [book.category] : [])
+}
+
+export function saveBookCategories(id: string, categories: string[]): Promise<void> {
+  const clean = [...new Set(categories.map(name => name.trim().slice(0, 40)).filter(Boolean))]
+  return enqueue(async () => { await books().update(id, { categories: clean, category: clean[0] ?? 'Uncategorized' }) })
+}
+
+export function createCustomBook(title: string): Promise<Book> {
+  const name = title.trim().slice(0, 200)
+  if (!name) return Promise.reject(new Error('Enter a book title.'))
+  return enqueue(async () => {
+    const table = books(), database = db!
+    const now = Date.now(), id = `custom:${crypto.randomUUID()}`
+    const summary: BookSummary = { id, kind: 'custom', title: name, filename: name, pageCount: 1,
+      currentPage: 0, addedAt: now, lastOpenedAt: now, chapters: [], categories: [] }
+    const content = { id, pdf: new Blob(), pages: [''] }
+    await database.transaction('rw', table, database.files, async () => {
+      await table.add(summary); await database.files.add(content)
+    })
+    return { ...summary, ...content }
+  })
+}
+
+// Each custom chapter occupies one reader page.
+export function saveCustomChapter(id: string, index: number | null, title: string, text: string): Promise<BookSummary> {
+  const name = title.trim().slice(0, 200)
+  if (!name) return Promise.reject(new Error('Enter a chapter title.'))
+  if (!text.trim()) return Promise.reject(new Error('Enter chapter text.'))
+  return enqueue(async () => {
+    const table = books(), database = db!
+    return database.transaction('rw', table, database.files, async () => {
+      const summary = await table.get(id), content = await database.files.get(id)
+      if (!summary || !content || summary.kind !== 'custom') throw new Error('Custom book not found.')
+      const chapters = [...(summary.chapters ?? [])], pages = [...content.pages]
+      if (index !== null && (!Number.isInteger(index) || index < 0 || index >= chapters.length)) throw new Error('Chapter not found.')
+      const page = index ?? chapters.length
+      chapters[page] = { title: name, page, depth: 0 }
+      pages[page] = text.trim()
+      const updated = { ...summary, chapters, pageCount: pages.length }
+      await database.files.put({ ...content, pages }); await table.put(updated)
+      return updated
+    })
+  })
 }
 
 export async function getBook(id: string): Promise<Book | undefined> {

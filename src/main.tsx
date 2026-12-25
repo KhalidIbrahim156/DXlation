@@ -23,7 +23,7 @@ import { QuizView } from './QuizView'
 import { StatisticsView } from './StatisticsView'
 import { SpeakingPractice } from './SpeakingPractice'
 import { ChapterNavigation } from './ChapterNavigation'
-import { detectChapters } from './chapters'
+import { detectChapters, type Chapter } from './chapters'
 import { useReadingActivity } from './useReadingActivity'
 import { StudyView } from './StudyView'
 import { DailyChallenge } from './DailyChallenge'
@@ -42,10 +42,10 @@ import './vocabulary.css'
 import './palettes.css'
 import './sanctuary.css'
 
-type DocumentState = { id?: string; name: string; pages: string[]; sample: boolean; ocrLowConfidence?: number[] }
+type DocumentState = { id?: string; name: string; pages: string[]; sample: boolean; ocrLowConfidence?: number[]; chapters?: Chapter[] }
 const sample: DocumentState = { name: 'A Quiet Morning', pages: samplePages, sample: true }
 function documentFromBook(book: Book): DocumentState {
-  return { id: book.id, name: book.title, pages: book.pages, sample: false, ocrLowConfidence: book.ocrLowConfidence }
+  return { id: book.id, name: book.title, pages: book.pages, sample: false, ocrLowConfidence: book.ocrLowConfidence, chapters: book.chapters }
 }
 const envKeys: Record<CloudProvider, string> = {
   gemini: import.meta.env.VITE_GEMINI_API_KEY ?? '',
@@ -129,8 +129,8 @@ function App() {
     }
   }, [readerChrome, readerMenu, view])
   const annotationBookId = document.id ?? (document.sample ? 'sample:quiet-morning' : undefined)
-  const chapterTitle = useMemo(() => detectChapters(document.pages).filter(chapter => chapter.page <= page).at(-1)?.title ?? document.name,
-    [document.pages, document.name, page])
+  const chapterTitle = useMemo(() => (document.chapters?.length ? document.chapters : detectChapters(document.pages))
+    .filter(chapter => chapter.page <= page).at(-1)?.title ?? document.name, [document.chapters, document.pages, document.name, page])
   useReadingActivity(view === 'reader', annotationBookId, page)
   const annotationsChanged = () => setAnnotationRevision(n => n + 1)
   useEffect(() => { setBookSearch('') }, [document])
@@ -389,7 +389,7 @@ function App() {
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}
-      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'convert' ? <ConverterView onBack={() => changeView('features')}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={() => changeView('library')} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView profileId={profileId} onProfileChange={setProfileId} onOpenSearch={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('search') }) }} onOpen={id => void openBook(id)} onOpenChapters={id => { void openBook(id).then(() => setReaderChrome(true)) }} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
+      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'convert' ? <ConverterView onBack={() => changeView('features')}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={() => changeView('library')} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView profileId={profileId} onProfileChange={setProfileId} onOpenSearch={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('search') }) }} onOpen={id => void openBook(id)} onOpenChapters={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('chapters') }) }} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
         {error && <div className="error" role="alert">{error}</div>}
         <section className="reader-card" ref={reading} aria-label="Extracted text reader">
           <div className={`reader-topbar${readerChrome ? ' is-open' : ''}`} onClick={event => event.stopPropagation()}>

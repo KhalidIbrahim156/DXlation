@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { listBooks, removeBook, saveBookCategory, type BookSummary } from './library'
+import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, type BookSummary } from './library'
 import { Icon } from './icons'
 import { BookCover } from './BookCover'
+import { BookCategories } from './BookCategories'
+import { CustomChapters } from './CustomChapters'
 
 type Props = {
   onOpen: (id: string) => void
@@ -31,6 +33,9 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
   })
   const [addingCategory, setAddingCategory] = useState(false)
   const [categoryName, setCategoryName] = useState('')
+  const [creatingBook, setCreatingBook] = useState(false)
+  const [bookTitle, setBookTitle] = useState('')
+  const [creating, setCreating] = useState(false)
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -53,39 +58,55 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     finally { setRemoving(false) }
   }
 
-  const categories = [...new Set(['Uncategorized', ...customCategories, ...(books ?? []).map(book => book.category || 'Uncategorized')])]
+  const categories = [...new Set(['Uncategorized', ...customCategories, ...(books ?? []).flatMap(bookCategories)])]
+  function registerCategory(name: string): boolean {
+    if (!name || name.toLowerCase() === 'all' || name.toLowerCase() === 'uncategorized') return false
+    const next = [...new Set([...customCategories, name])]
+    try { localStorage.setItem('dxlation-categories', JSON.stringify(next)); setCustomCategories(next); return true }
+    catch { setError('Could not save the category.'); return false }
+  }
   function addCategory() {
     const name = categoryName.trim().slice(0, 40)
     if (!name || name.toLowerCase() === 'all') return
-    const next = [...new Set([...customCategories, name])]
-    try { localStorage.setItem('dxlation-categories', JSON.stringify(next)); setCustomCategories(next); setCategory(name); setAddingCategory(false); setCategoryName('') }
-    catch { setError('Could not save the category.') }
+    if (registerCategory(name)) { setCategory(name); setAddingCategory(false); setCategoryName('') }
   }
-  async function categorize(id: string, value: string) {
+  function updateBook(updated: BookSummary) {
+    setBooks(items => items?.map(book => book.id === updated.id ? { ...book, ...updated } : book) ?? [])
+  }
+  async function categorize(book: BookSummary, names: string[]) {
+    await saveBookCategories(book.id, names)
+    updateBook({ ...book, categories: names, category: names[0] ?? 'Uncategorized' })
+  }
+  async function createBook() {
+    if (!bookTitle.trim() || creating) return
+    setCreating(true); setError('')
     try {
-      await saveBookCategory(id, value)
-      setBooks(items => items?.map(book => book.id === id ? { ...book, category: value } : book) ?? [])
-    } catch { setError('Could not save the book category.') }
+      const book = await createCustomBook(bookTitle)
+      setBooks(items => [book, ...(items ?? [])]); setCreatingBook(false); setBookTitle(''); onProfileChange(book.id)
+    } catch { setError('Could not create the custom book.') }
+    finally { setCreating(false) }
   }
   const visible = (books ?? []).filter(book => book.title.toLowerCase().includes(query.trim().toLowerCase()) &&
-    (category === 'All' || (book.category || 'Uncategorized') === category)).sort((a, b) =>
+    (category === 'All' || (category === 'Uncategorized' ? !bookCategories(book).length : bookCategories(book).includes(category)))).sort((a, b) =>
       sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
 
   const profile = books?.find(book => book.id === profileId)
   if (profile) {
     const currentPage = Math.min(Math.max(profile.currentPage, 0), Math.max(0, profile.pageCount - 1))
-    const percent = profile.pageCount > 1 ? Math.round(currentPage / (profile.pageCount - 1) * 100) : 100
+    const percent = profile.kind === 'custom' && !profile.chapters?.length ? 0 : profile.pageCount > 1 ? Math.round(currentPage / (profile.pageCount - 1) * 100) : 100
     return <div className="content library-content sanctuary-content profile-page">
       <section className="book-profile" aria-label={`${profile.title} book profile`}>
         <button className="profile-back" onClick={() => onProfileChange(null)}><Icon name="left" size={18}/> Back to library</button>
         <div className="profile-cover"><BookCover book={profile} onUpdate={updateCover} expandedActions/></div>
-        <div className="profile-details"><span className="type-badge">PDF · {profile.pageCount} pages</span><h2>{profile.title}</h2>
-          <div className="profile-progress"><p>Reading progress · page {currentPage + 1} of {profile.pageCount}</p>
+        <div className="profile-details"><span className="type-badge">{profile.kind === 'custom' ? 'Custom book' : 'PDF'} · {profile.kind === 'custom' ? (profile.chapters?.length ?? 0) + ' chapters' : profile.pageCount + ' pages'}</span><h2>{profile.title}</h2>
+          <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>
-          <div className="profile-actions"><button className="browse" onClick={() => onOpen(profile.id)} disabled={busy}><Icon name="book" size={18}/> Read</button>
-            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
-          <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy}><Icon name="search" size={18}/> Search by word</button>
-            <button className="translation-button" onClick={() => onOpenChapters(profile.id)}><Icon name="layers" size={18}/> Chapter navigation</button></div>
+          <div className="profile-actions"><button className="browse" onClick={() => onOpen(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="book" size={18}/> Read</button>
+            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
+          <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
+            <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button></div>
+          {profile.kind === 'custom' && <CustomChapters key={profile.id} book={profile} onUpdate={updateBook}/>}
+          <BookCategories key={profile.id} book={profile} options={categories} onChange={names => categorize(profile, names)} onCreate={registerCategory}/>
         </div>
       </section>
     </div>
@@ -105,6 +126,10 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       {searchOpen && <label className="search-field"><Icon name="search" size={18}/><input autoFocus type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>}
       {sortOpen && <label className="sort-field">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label>}
     </div>}
+    {creatingBook ? <form className="category-form custom-book-form" onSubmit={event => { event.preventDefault(); void createBook() }}>
+      <input aria-label="Custom book title" placeholder="Book title" required maxLength={200} value={bookTitle} onChange={event => setBookTitle(event.target.value)}/>
+      <button className="browse" disabled={creating || !bookTitle.trim()}>Create book</button><button type="button" className="translation-button" onClick={() => setCreatingBook(false)}>Cancel</button>
+    </form> : <button className="translation-button create-book-button" onClick={() => setCreatingBook(true)}><Icon name="book" size={17}/> Create custom book</button>}
     <div className="category-strip" aria-label="Book categories">
       {['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
       <button className="add-category-chip" onClick={() => setAddingCategory(!addingCategory)} aria-label="Add category">+</button>
@@ -122,18 +147,18 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       : !visible.length ? <p className="empty sanctuary-empty">No books match this search or category.</p>
       : <div className="book-grid">{visible.map(book => {
           const page = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
-          const percent = book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
+          const emptyCustom = book.kind === 'custom' && !book.chapters?.length
+          const percent = emptyCustom ? 0 : book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
           return <article className="book-card" key={book.id}>
             <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
-            <div className="book-card-heading"><span className="type-badge">PDF</span></div>
+            <div className="book-card-heading"><span className="type-badge">{book.kind === 'custom' ? 'Custom' : 'PDF'}</span></div>
             <button className="book-title-open" onClick={() => onProfileChange(book.id)}><h2 title={book.title}>{book.title}</h2></button>
-            <p className="book-meta">Page {page + 1} of {book.pageCount}</p>
-            <label className="book-category">Category <select value={book.category || 'Uncategorized'} onChange={e => void categorize(book.id, e.target.value)}>
-              {categories.map(name => <option key={name}>{name}</option>)}</select></label>
+            <p className="book-meta">{emptyCustom ? 'No chapters yet' : `Page ${page + 1} of ${book.pageCount}`}</p>
+            <button className="translation-button" onClick={() => onProfileChange(book.id)}>Categories · {bookCategories(book).length}</button>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
             {confirm === book.id
-              ? <div className="book-confirm"><span>Remove the saved PDF and progress? Cached translations will remain.</span><div><button className="translation-button danger" disabled={removing} onClick={() => void remove(book.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div></div>
-              : <div className="book-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Read <Icon name="right" size={16}/></button>
+              ? <div className="book-confirm"><span>Remove this book and its progress? Cached translations will remain.</span><div><button className="translation-button danger" disabled={removing} onClick={() => void remove(book.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div></div>
+              : <div className="book-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy || emptyCustom}>Read <Icon name="right" size={16}/></button>
                   <button className="translation-button" onClick={() => setConfirm(book.id)}>Remove</button></div>}
           </article>
         })}</div>}
