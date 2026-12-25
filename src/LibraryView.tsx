@@ -117,6 +117,8 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       <div className="library-heading"><span className="library-heading-icon"><Icon name="library" size={22}/></span><h1>Library</h1>
         <span className="library-count" aria-label={`${books?.length ?? 0} books`}>{books?.length ?? '…'}</span></div>
       <div className="library-tools">
+        <button className="library-tool-button add-tool" onClick={() => setCreatingBook(value => !value)}
+          aria-label="Create custom book" title="Create custom book" aria-expanded={creatingBook}>+</button>
         <button className="library-tool-button add-tool" onClick={onAdd} disabled={busy} aria-label="Add a file" title="Add a file"><Icon name="upload" size={23}/></button>
         <button className="library-tool-button" onClick={() => setSearchOpen(!searchOpen)} aria-label="Search books" aria-expanded={searchOpen}><Icon name="search" size={22}/></button>
         <button className="library-tool-button" onClick={() => setSortOpen(!sortOpen)} aria-label="Sort books" aria-expanded={sortOpen}><Icon name="sort" size={23}/></button>
@@ -129,7 +131,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     {creatingBook ? <form className="category-form custom-book-form" onSubmit={event => { event.preventDefault(); void createBook() }}>
       <input aria-label="Custom book title" placeholder="Book title" required maxLength={200} value={bookTitle} onChange={event => setBookTitle(event.target.value)}/>
       <button className="browse" disabled={creating || !bookTitle.trim()}>Create book</button><button type="button" className="translation-button" onClick={() => setCreatingBook(false)}>Cancel</button>
-    </form> : <button className="translation-button create-book-button" onClick={() => setCreatingBook(true)}><Icon name="book" size={17}/> Create custom book</button>}
+    </form> : null}
     <div className="category-strip" aria-label="Book categories">
       {['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
       <button className="add-category-chip" onClick={() => setAddingCategory(!addingCategory)} aria-label="Add category">+</button>
