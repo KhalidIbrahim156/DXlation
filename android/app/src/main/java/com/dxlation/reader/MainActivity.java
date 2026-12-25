@@ -1,8 +1,8 @@
 package com.dxlation.reader;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -17,8 +17,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OfflineModelPlugin.class);
         registerPlugin(NativeTranslationPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         hideSystemBars();
     }
 
