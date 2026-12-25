@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { ReaderSettings as Settings, ArabicStyle } from './settings'
 import { defaultSettings } from './settings'
 import { palettes } from './palettes'
@@ -34,9 +35,11 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
       <fieldset className="settings-section">
         <legend>Color theme</legend>
         <p>Choose a palette for the workspace. Each palette works in light and dark mode.</p>
-        <div className="palette-options">{palettes.map(palette => <label className="palette-option" key={palette.id}>
+        <div className="palette-options">{palettes.map(palette => <label className="palette-option" key={palette.id}
+          style={{ '--preview-deep': palette.deep, '--preview-accent': palette.accent, '--preview-bright': palette.bright } as CSSProperties}>
           <input type="radio" name="color-theme" value={palette.id} checked={settings.palette === palette.id}
             onChange={() => update('palette', palette.id)}/>
+          <span className="palette-preview" aria-hidden="true"><i className="preview-title"/><i className="preview-card"><b/></i><i className="preview-nav"><b/><b/></i></span>
           <span className="palette-swatches" aria-hidden="true">
             <i style={{ background: palette.deep }}/><i style={{ background: palette.accent }}/><i style={{ background: palette.bright }}/>
           </span>

@@ -526,3 +526,66 @@
   .reader-content .nav-buttons { gap: 4px; }
   .reader-content .nav-buttons button { padding: 6px 8px; font-size: 11px; }
 }
+
+/* Palette colors define every surface, including the default Forest palette. */
+:root[data-theme] {
+  --room: color-mix(in srgb, var(--palette-accent) 15%, #f6f4f2);
+  --panel: color-mix(in srgb, var(--palette-accent) 10%, #fffdfb);
+  --panel-soft: color-mix(in srgb, var(--palette-accent) 19%, #f9f7f5);
+  --panel-raised: color-mix(in srgb, var(--palette-accent) 28%, #f5f2ef);
+  --room-line: color-mix(in srgb, var(--palette-accent) 34%, #ddd8d5);
+  --room-ink: color-mix(in srgb, var(--palette-deep) 55%, #222027);
+  --room-muted: color-mix(in srgb, var(--palette-ink) 45%, #57525a);
+  --room-primary: var(--palette-ink);
+  --room-button: var(--palette-ink);
+  --room-button-text: #fff;
+}
+:root[data-theme="dark"] {
+  --room: color-mix(in srgb, var(--palette-deep) 48%, #171719);
+  --panel: color-mix(in srgb, var(--palette-deep) 58%, #252529);
+  --panel-soft: color-mix(in srgb, var(--palette-accent) 24%, var(--panel));
+  --panel-raised: color-mix(in srgb, var(--palette-accent) 38%, var(--panel));
+  --room-line: color-mix(in srgb, var(--palette-bright) 29%, #3c3b41);
+  --room-ink: color-mix(in srgb, var(--palette-bright) 16%, #f4f0f1);
+  --room-muted: color-mix(in srgb, var(--palette-bright) 24%, #bdb7be);
+  --room-primary: var(--palette-bright);
+  --room-button: var(--palette-bright);
+  --room-button-text: var(--palette-deep);
+}
+:root[data-theme] .app-shell {
+  background: radial-gradient(ellipse at 90% 78%, color-mix(in srgb, var(--palette-accent) 12%, transparent), transparent 40%), var(--room);
+  color: var(--room-ink);
+}
+:root[data-theme] .app-shell :is(.book-profile, .book-card, .reader-card, .settings-card, .vocab-card, .word-dialog,
+  .guide-card, .flashcard-session, .history-entry, .library-empty, .reader-popover, .sanctuary-nav) {
+  background: var(--panel); color: var(--room-ink); border-color: var(--room-line);
+}
+:root[data-theme] .app-shell :is(.browse, .next, .translation-button.primary, .nav-buttons button.next, .confirm-add-button) {
+  background: var(--room-button); border-color: var(--room-button); color: var(--room-button-text);
+}
+:root[data-theme] .app-shell :is(.translation-button:not(.primary):not(.danger), .profile-back, .reader-top-icon,
+  .reader-menu-trigger, .player-icon-button, .page-number-input) {
+  background: var(--panel-soft); border-color: var(--room-line); color: var(--room-primary);
+}
+:root[data-theme] .app-shell :is(.sanctuary-nav button[aria-current="page"] .nav-icon, .category-strip button[aria-pressed="true"]) {
+  background: var(--room-button); color: var(--room-button-text);
+}
+:root[data-theme] .app-shell :is(.book-cover-frame, .flashcard-face, .style-option, .palette-option, .settings-section) {
+  background-color: var(--panel-soft); border-color: var(--room-line);
+}
+.app-shell .palette-options { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; }
+.app-shell .palette-option { padding: 9px; gap: 6px; }
+.app-shell .palette-option:has(input:checked) { border-color: var(--room-primary); box-shadow: inset 0 0 0 2px var(--room-primary); }
+.palette-preview {
+  display: grid; grid-template-rows: 10px 1fr 12px; gap: 7px; height: 100px; padding: 8px;
+  border: 1px solid var(--preview-accent); border-radius: 9px;
+  background: color-mix(in srgb, var(--preview-accent) 18%, #f9f6f3);
+}
+:root[data-theme="dark"] .palette-preview { background: color-mix(in srgb, var(--preview-deep) 60%, #18181c); }
+.palette-preview i, .palette-preview b { display: block; }
+.preview-title { width: 65%; border-radius: 8px; background: var(--preview-bright); }
+.preview-card { width: 58%; border-radius: 5px; padding: 4px; background: color-mix(in srgb, var(--preview-accent) 50%, var(--preview-deep)); }
+.preview-card b { width: 55%; height: 6px; border-radius: 4px; background: var(--preview-bright); }
+.preview-nav { display: flex; align-items: center; gap: 4px; }
+.preview-nav b:first-child { width: 10px; height: 10px; border-radius: 50%; background: var(--preview-accent); }
+.preview-nav b:last-child { width: 65%; height: 8px; border-radius: 8px; background: var(--preview-bright); }
