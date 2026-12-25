@@ -365,6 +365,10 @@
 .profile-page .profile-back { width: fit-content; min-height: 38px; padding: 6px 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }
 .profile-header { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .profile-edit-title { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 10px; }
+.profile-edit-menu { position: relative; }
+.profile-edit-options { position: absolute; top: calc(100% + 6px); right: 0; z-index: 10; display: grid; min-width: 155px; padding: 5px; border: 1px solid var(--room-line); border-radius: 12px; background: var(--panel); box-shadow: var(--room-shadow); }
+.profile-edit-options button { display: flex; align-items: center; gap: 9px; padding: 10px; border-radius: 8px; color: var(--room-ink); text-align: left; white-space: nowrap; }
+.profile-edit-options button:hover, .profile-edit-options button:focus-visible { background: var(--panel-soft); }
 .profile-title-form { grid-column: 1 / -1; width: 100%; display: grid; gap: 10px; text-align: left; }
 .profile-title-form label { display: grid; gap: 6px; color: var(--room-ink); }
 .profile-title-form input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }

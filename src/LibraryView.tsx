@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, saveBookTitle, type BookSummary } from './library'
 import { Icon } from './icons'
-import { BookCover } from './BookCover'
+import { BookCover, type BookCoverActions } from './BookCover'
 import { BookCategories } from './BookCategories'
 import { CustomChapters } from './CustomChapters'
 
@@ -40,6 +40,17 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
   const [titleDraft, setTitleDraft] = useState('')
   const [savingTitle, setSavingTitle] = useState(false)
   const [titleError, setTitleError] = useState('')
+  const [editMenuOpen, setEditMenuOpen] = useState(false)
+  const editMenu = useRef<HTMLDivElement>(null)
+  const coverActions = useRef<BookCoverActions>(null)
+  useEffect(() => {
+    if (!editMenuOpen) return
+    const outside = (event: PointerEvent) => { if (!editMenu.current?.contains(event.target as Node)) setEditMenuOpen(false) }
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setEditMenuOpen(false) }
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape) }
+  }, [editMenuOpen])
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -112,8 +123,15 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     return <div className="content library-content sanctuary-content profile-page">
       <section className="book-profile" aria-label={`${profile.title} book profile`}>
         <div className="profile-header">
-          <button className="profile-back" onClick={() => { setEditingTitle(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
-          <button className="profile-edit-title translation-button" aria-expanded={editingTitle} onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(!editingTitle) }}><Icon name="edit" size={18}/> Edit title</button>
+          <button className="profile-back" onClick={() => { setEditingTitle(false); setEditMenuOpen(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
+          <div className="profile-edit-menu" ref={editMenu}>
+            <button className="profile-edit-title translation-button" aria-expanded={editMenuOpen} onClick={() => setEditMenuOpen(!editMenuOpen)}><Icon name="edit" size={18}/> Edit</button>
+            {editMenuOpen && <div className="profile-edit-options">
+              <button onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(true); setEditMenuOpen(false) }}><Icon name="edit" size={17}/> Edit title</button>
+              <button onClick={() => { setEditMenuOpen(false); coverActions.current?.choose() }}><Icon name="upload" size={17}/> Change cover</button>
+              {profile.kind !== 'custom' && profile.coverSource !== 'pdf' && <button onClick={() => { setEditMenuOpen(false); coverActions.current?.restorePdf() }}><Icon name="file" size={17}/> Use PDF cover</button>}
+            </div>}
+          </div>
         </div>
         {editingTitle && <form className="profile-title-form" onSubmit={event => { event.preventDefault(); void renameBook(profile) }}>
           <label>Book title<input autoFocus required maxLength={200} value={titleDraft} onChange={event => setTitleDraft(event.target.value)}/></label>
@@ -121,7 +139,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
             <button type="button" className="translation-button" disabled={savingTitle} onClick={() => setEditingTitle(false)}>Cancel</button></div>
           {titleError && <p className="error" role="alert">{titleError}</p>}
         </form>}
-        <div className="profile-cover"><BookCover book={profile} onUpdate={updateCover} expandedActions/></div>
+        <div className="profile-cover"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/></div>
         <div className="profile-details"><span className="type-badge">{profile.kind === 'custom' ? 'Custom book' : 'PDF'} · {profile.kind === 'custom' ? (profile.chapters?.length ?? 0) + ' chapters' : profile.pageCount + ' pages'}</span><h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>

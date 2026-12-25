@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { getBook, saveCover, type BookSummary } from './library'
 import { Icon } from './icons'
 
@@ -28,8 +28,10 @@ async function imageCover(file: File): Promise<Blob> {
   } finally { bitmap.close() }
 }
 
-export function BookCover({ book, onUpdate, expandedActions = false, hideOptions = false }: {
-  book: BookSummary; onUpdate: (book: BookSummary) => void; expandedActions?: boolean; hideOptions?: boolean
+export type BookCoverActions = { choose: () => void; restorePdf: () => void }
+
+export function BookCover({ book, onUpdate, expandedActions = false, hideOptions = false, ref }: {
+  book: BookSummary; onUpdate: (book: BookSummary) => void; expandedActions?: boolean; hideOptions?: boolean; ref?: Ref<BookCoverActions>
 }) {
   const frame = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -91,13 +93,18 @@ export function BookCover({ book, onUpdate, expandedActions = false, hideOptions
     finally { setBusy(false) }
   }
 
+  useImperativeHandle(ref, () => ({
+    choose: () => { if (!busy) input.current?.click() },
+    restorePdf: () => { if (!busy) void reset() },
+  }))
+
   return <>
+    <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
+      onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void choose(file) }}/>
     <div className="book-cover-frame" ref={frame}>
       {url ? <img src={url} alt="" className="book-cover-image"/> : <span className="book-cover-placeholder"><Icon name="book" size={32}/></span>}
     </div>
     {!hideOptions && <div className="cover-options">{expandedActions ? <span className="cover-options-label">Cover</span> : null}<div className="cover-actions">
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
-        onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void choose(file) }}/>
       <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}><Icon name="upload" size={16}/> Change cover</button>
       {book.kind !== 'custom' && book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}><Icon name="file" size={16}/> Use PDF cover</button>}
     </div></div>}
