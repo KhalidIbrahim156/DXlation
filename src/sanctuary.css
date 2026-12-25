@@ -605,6 +605,18 @@
 :root[data-theme] .app-shell :is(.sanctuary-nav button[aria-current="page"] .nav-icon, .category-strip button[aria-pressed="true"]) {
   background: var(--room-button); color: var(--room-button-text);
 }
+
+/* Keep icon surfaces and foregrounds consistent with the selected palette. */
+.app-shell :is(.sanctuary-nav button, .library-tool-button) { appearance: none; -webkit-appearance: none; }
+:root[data-theme] .app-shell .sanctuary-nav button { background: transparent; color: var(--room-primary); opacity: 1; }
+:root[data-theme] .app-shell .sanctuary-nav button:not([aria-current="page"]) .nav-icon {
+  background: color-mix(in srgb, var(--palette-accent) 22%, var(--panel));
+  color: var(--room-primary);
+}
+:root[data-theme] .app-shell .library-tool-button {
+  background: var(--panel-soft); color: var(--room-primary); border: 1px solid var(--room-line);
+}
+.app-shell :is(.sanctuary-nav button, .library-tool-button):disabled { opacity: .55; }
 :root[data-theme] .app-shell :is(.book-cover-frame, .flashcard-face, .style-option, .palette-option, .settings-section) {
   background-color: var(--panel-soft); border-color: var(--room-line);
 }
