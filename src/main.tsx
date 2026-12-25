@@ -31,6 +31,7 @@ import { pageAnnotations, type Annotation } from './annotations'
 import type { WordSelection } from './vocabulary'
 import { loadSettings, saveSettings } from './settings'
 import { findPalette } from './palettes'
+import { AmbientBubbles } from './AmbientBubbles'
 import librarySceneUrl from './assets/library-scene.svg?url'
 import { getBook, lastBook, saveBook, savePosition, updateBookPages, type Book } from './library'
 import '@fontsource/noto-naskh-arabic/arabic-400.css'
@@ -383,6 +384,7 @@ function App() {
   return <SelectionTranslator config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className={`app-shell flex min-h-screen${view === 'reader' ? (readerChrome ? ' reader-chrome-visible' : ' reader-chrome-hidden') + (listeningMode ? ' reader-listening' : '') : ''}`}>
+    <AmbientBubbles/>
     <main className="main min-w-0 flex-1">
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
