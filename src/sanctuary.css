@@ -164,7 +164,7 @@
 .history-content .history-group { margin: 13px 0 25px; }
 .history-content .history-group > h2 { margin: 0 0 10px; font: 500 17px/1.2 Inter, ui-sans-serif, sans-serif; color: var(--room-ink); }
 .history-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; margin: 8px 0; }
-.history-open { display: flex; align-items: center; gap: 12px; text-align: left; flex: 1; min-width: 0; }
+.history-open { display: flex; align-items: center; gap: 12px; text-align: left; flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--room-ink); box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .history-open strong, .history-open small { display: block; overflow-wrap: anywhere; }
 .history-open strong { font: 19px/1.25 Georgia, serif; color: var(--room-ink); }
 .history-open small { margin-top: 4px; color: var(--room-muted); }
@@ -294,7 +294,7 @@
 .app-shell .library-empty > button, .app-shell .flashcard-session > .browse,
 .app-shell .vocab-card > button { justify-self: center; margin-inline: auto; }
 .app-shell .book-card .book-actions { display: flex; flex-wrap: wrap; justify-content: center; }
-.app-shell .book-card .book-title-open { text-align: center; padding: 0; background: transparent; color: var(--room-ink); -webkit-tap-highlight-color: transparent; }
+.app-shell .book-card .book-title-open { text-align: center; padding: 0; border: 0; background: transparent; color: var(--room-ink); box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .app-shell .profile-page .cover-actions { display: grid; justify-items: stretch; width: 100%; }
 .app-shell .profile-page .cover-actions button { width: fit-content; justify-self: center; }
 .app-shell .profile-page .cover-options-label { text-align: center; }
@@ -619,6 +619,7 @@
 }
 .app-shell :is(.sanctuary-nav button, .library-tool-button):disabled { opacity: .55; }
 :root[data-theme] .app-shell .book-title-open h2 { color: var(--room-ink); background: transparent; opacity: 1; }
+:root[data-theme] .app-shell .history-open strong { color: var(--room-ink); background: transparent; opacity: 1; }
 :root[data-theme] .app-shell :is(.profile-details h2, .reader-chapter-title strong) { color: var(--room-primary); }
 :root[data-theme] .app-shell :is(.book-cover-frame, .flashcard-face, .style-option, .palette-option, .settings-section) {
   background-color: var(--panel-soft); border-color: var(--room-line);
