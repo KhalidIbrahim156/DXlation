@@ -195,7 +195,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
         <span className="library-count" aria-label={`${books?.length ?? 0} books`}>{books?.length ?? '…'}</span></div>
       <div className="library-tools">
         <button className="library-tool-button add-tool" onClick={() => setCreatingBook(value => !value)}
-          aria-label="Create custom book" title="Create custom book" aria-expanded={creatingBook}>+</button>
+          aria-label="Create custom book" title="Create custom book" aria-expanded={creatingBook}><Icon name="plus" size={23}/></button>
         <button className="library-tool-button add-tool" onClick={onAdd} disabled={busy} aria-label="Add a file" title="Add a file"><Icon name="upload" size={23}/></button>
         <button className="library-tool-button" onClick={() => setSearchOpen(!searchOpen)} aria-label="Search books" aria-expanded={searchOpen}><Icon name="search" size={22}/></button>
         <button className="library-tool-button" onClick={() => setSortOpen(!sortOpen)} aria-label="Sort books" aria-expanded={sortOpen}><Icon name="sort" size={23}/></button>
