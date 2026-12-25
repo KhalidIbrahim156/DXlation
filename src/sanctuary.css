@@ -438,22 +438,13 @@
 .reader-chrome-visible .reader-content .reader-chapter-title strong { color: var(--room-ink); font-size: 12px; font-weight: 600; }
 .reader-chrome-visible .reader-content .reader-chapter-title small { color: var(--room-muted); font-size: 9px; }
 .reader-chrome-visible .reader-content .reader-topbar .reader-search,
-.reader-chrome-visible .reader-content .reader-topbar .chapter-navigation { position: relative; top: auto; right: auto; left: auto; display: block; flex: 0 0 38px; width: 38px; height: 38px; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; box-sizing: border-box; transform: none; }
-.reader-chrome-visible .reader-content .reader-topbar .reader-search > summary,
-.reader-chrome-visible .reader-content .reader-topbar .chapter-navigation > summary {
+.reader-chrome-visible .reader-content .reader-topbar .chapter-navigation { position: static; top: auto; right: auto; left: auto; display: block; flex: 0 0 38px; width: 38px; height: 38px; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; box-sizing: border-box; transform: none; }
+.reader-chrome-visible .reader-content .reader-topbar .reader-menu-trigger {
   display: grid; place-items: center; width: 38px; height: 38px; min-height: 38px; margin: 0; padding: 0; box-sizing: border-box;
-  border: 1px solid var(--room-line); border-radius: 10px; color: var(--room-ink); background: var(--panel-soft); list-style: none; cursor: pointer;
+  border: 1px solid var(--room-line); border-radius: 10px; color: var(--room-ink); background: var(--panel-soft); cursor: pointer;
 }
-.reader-chrome-visible .reader-content .reader-topbar .reader-search > summary span,
-.reader-chrome-visible .reader-content .reader-topbar .chapter-navigation > summary span { display: none; }
-.reader-chrome-visible .reader-content .reader-topbar .reader-search > summary::-webkit-details-marker,
-.reader-chrome-visible .reader-content .reader-topbar .chapter-navigation > summary::-webkit-details-marker { display: none; }
-.reader-chrome-visible .reader-content .reader-topbar :is(.reader-search, .chapter-navigation)[open] {
-  position: relative; top: auto; right: auto; left: auto; width: 38px; height: 38px; max-height: none; overflow: visible;
-  padding: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: none;
-}
-.reader-chrome-visible .reader-content .reader-topbar .reader-popover { display: none; position: absolute; top: 46px; right: 0; z-index: 32; width: min(320px, calc(100vw - 36px)); max-height: min(58dvh, 460px); overflow: auto; padding: 10px; border: 1px solid var(--room-line); border-radius: 14px; background: var(--panel); box-shadow: 0 12px 32px #0003; box-sizing: border-box; }
-.reader-chrome-visible .reader-content .reader-topbar :is(.reader-search, .chapter-navigation)[open] > .reader-popover { display: block; }
+.reader-chrome-visible .reader-content .reader-topbar .reader-menu-trigger[aria-expanded="true"] { color: var(--room-primary); border-color: var(--room-primary); background: var(--panel-raised); }
+.reader-chrome-visible .reader-content .reader-topbar .reader-popover { display: block; position: absolute; top: calc(100% + 6px); left: 50%; right: auto; transform: translateX(-50%); z-index: 32; width: min(420px, calc(100% - 12px)); max-height: min(58dvh, 460px); overflow: auto; padding: 12px; border: 1px solid var(--room-line); border-radius: 14px; background: var(--panel); color: var(--room-ink); box-shadow: 0 12px 32px #0003; box-sizing: border-box; }
 .reader-chrome-visible .reader-content .reader-topbar .reader-popover::-webkit-scrollbar { display: none; }
 .reader-chrome-visible .reader-content .reader-topbar .reader-popover { scrollbar-width: none; }
 .reader-content .reader-tools { display: none !important; }
@@ -483,7 +474,7 @@
   .reader-chrome-visible .reader-content .reader-exit, .reader-chrome-visible .reader-content .reader-top-icon,
   .reader-chrome-visible .reader-content .reader-topbar .reader-search,
   .reader-chrome-visible .reader-content .reader-topbar .chapter-navigation,
-  .reader-chrome-visible .reader-content .reader-topbar :is(.reader-search, .chapter-navigation) > summary { flex-basis: 34px; width: 34px; height: 36px; min-height: 36px; }
+  .reader-chrome-visible .reader-content .reader-topbar .reader-menu-trigger { flex-basis: 34px; width: 34px; height: 36px; min-height: 36px; }
   .reader-chrome-visible .reader-content .reader-chapter-title { padding: 4px 6px; }
   .reader-chrome-visible .reader-content .reader-topbar-actions { gap: 4px; }
   .reader-chrome-visible .reader-content .reader-topbar .reader-search,

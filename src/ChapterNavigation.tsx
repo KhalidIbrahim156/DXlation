@@ -3,8 +3,8 @@ import { detectChapters, type Chapter } from './chapters'
 import { getBook, saveChapters } from './library'
 import { Icon } from './icons'
 
-export function ChapterNavigation({ bookId, pages, page, onPage }: {
-  bookId?: string; pages: string[]; page: number; onPage: (page: number) => void
+export function ChapterNavigation({ bookId, pages, page, onPage, open, onToggle }: {
+  bookId?: string; pages: string[]; page: number; onPage: (page: number) => void; open: boolean; onToggle: () => void
 }) {
   const [outline, setOutline] = useState<Chapter[] | null>(null)
   const [loading, setLoading] = useState(false)
@@ -27,14 +27,10 @@ export function ChapterNavigation({ bookId, pages, page, onPage }: {
     finally { setLoading(false) }
   }
   const chapters = outline?.length ? outline : detected
-  return <details className="reader-search chapter-navigation" onToggle={e => {
-    if (e.currentTarget.open) {
-      document.querySelector('.reader-topbar .reader-search')?.removeAttribute('open')
-      void load()
-    }
-  }}>
-    <summary aria-label="Chapter navigation"><Icon name="book" size={18}/><span>Chapters</span></summary>
-    <div className="reader-popover">
+  return <div className="reader-search chapter-navigation" data-reader-menu>
+    <button className="reader-menu-trigger" type="button" aria-label="Chapter navigation" aria-expanded={open}
+      onClick={() => { if (!open) void load(); onToggle() }}><Icon name="book" size={18}/></button>
+    {open && <div className="reader-popover">
       <p className="word-meta">{loading ? 'Loading PDF outline…' : outline?.length ? 'PDF table of contents' :
         detected.length ? 'Headings detected in the text' : 'No chapter headings found. Jump to a page below.'}</p>
       {warning && <p className="word-meta" role="status">{warning}</p>}
@@ -50,6 +46,6 @@ export function ChapterNavigation({ bookId, pages, page, onPage }: {
         <label>Go to page <input type="number" min={1} max={pages.length} required value={jump} onChange={e => setJump(e.target.value)}/></label>
         <button className="translation-button" type="submit">Go</button>
       </form>
-    </div>
-  </details>
+    </div>}
+  </div>
 }

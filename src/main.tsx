@@ -83,6 +83,7 @@ function App() {
   const [showArabic, setShowArabic] = useState(true)
   const [listeningMode, setListeningMode] = useState(false)
   const [readerChrome, setReaderChrome] = useState(false)
+  const [readerMenu, setReaderMenu] = useState<'search' | 'chapters' | null>(null)
   const [bookSearch, setBookSearch] = useState('')
   const [practiceText, setPracticeText] = useState('')
   const translateBookAfterOpen = useRef<string | null>(null)
@@ -111,6 +112,20 @@ function App() {
   const touched = useRef(false)
   const reading = useRef<HTMLElement>(null)
   const previousPage = useRef(0)
+  useEffect(() => {
+    if (!readerChrome || view !== 'reader') { setReaderMenu(null); return }
+    if (!readerMenu) return
+    function closeOutside(event: PointerEvent) {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-reader-menu]')) setReaderMenu(null)
+    }
+    function closeOnEscape(event: KeyboardEvent) { if (event.key === 'Escape') setReaderMenu(null) }
+    window.document.addEventListener('pointerdown', closeOutside)
+    window.document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      window.document.removeEventListener('pointerdown', closeOutside)
+      window.document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [readerChrome, readerMenu, view])
   const annotationBookId = document.id ?? (document.sample ? 'sample:quiet-morning' : undefined)
   const chapterTitle = useMemo(() => detectChapters(document.pages).filter(chapter => chapter.page <= page).at(-1)?.title ?? document.name,
     [document.pages, document.name, page])
@@ -386,9 +401,11 @@ function App() {
                 }}><Icon name="vocabulary" size={21}/></button>
               <button className="reader-top-icon" aria-label="Toggle listening mode" aria-pressed={listeningMode} title="Listening mode" onClick={() => setListeningMode(value => !value)}><Icon name="headphones" size={21}/></button>
               <BookSearch key={document.id ?? document.name} pages={document.pages} onSearch={setBookSearch}
-                onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
+                open={readerMenu === 'search'} onToggle={() => setReaderMenu(value => value === 'search' ? null : 'search')}
+                onPage={next => { setReaderMenu(null); touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
               <ChapterNavigation key={document.id ?? document.name} bookId={document.id} pages={document.pages} page={page}
-                onPage={next => { touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
+                open={readerMenu === 'chapters'} onToggle={() => setReaderMenu(value => value === 'chapters' ? null : 'chapters')}
+                onPage={next => { setReaderMenu(null); touched.current = true; setPage(next); reading.current?.scrollIntoView({ block: 'start' }) }}/>
             </div>
           </div>
           <div className="reading-area" key={page} onClick={event => {

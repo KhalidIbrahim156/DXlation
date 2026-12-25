@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { searchPages, type SearchResult } from './book-search'
 import { Icon } from './icons'
 
-export function BookSearch({ pages, onSearch, onPage }: {
-  pages: string[]; onSearch: (query: string) => void; onPage: (page: number) => void
+export function BookSearch({ pages, onSearch, onPage, open, onToggle }: {
+  pages: string[]; onSearch: (query: string) => void; onPage: (page: number) => void; open: boolean; onToggle: () => void
 }) {
   const [input, setInput] = useState('')
   const [results, setResults] = useState<SearchResult[] | null>(null)
@@ -12,11 +12,9 @@ export function BookSearch({ pages, onSearch, onPage }: {
     onSearch(query)
     setResults(query ? searchPages(pages, query) : null)
   }
-  return <details className="reader-search reader-search-menu" onToggle={event => {
-    if (event.currentTarget.open) document.querySelector('.reader-topbar .chapter-navigation')?.removeAttribute('open')
-  }}>
-    <summary aria-label="Search this book"><Icon name="search" size={18}/><span>Search</span></summary>
-    <div className="reader-popover">
+  return <div className="reader-search reader-search-menu" data-reader-menu>
+    <button className="reader-menu-trigger" type="button" aria-label="Search this book" aria-expanded={open} onClick={onToggle}><Icon name="search" size={18}/></button>
+    {open && <div className="reader-popover">
       <form onSubmit={e => { e.preventDefault(); search() }}>
         <label>Search text <input type="search" value={input} onChange={e => setInput(e.target.value)} placeholder="Enter a word or phrase"/></label>
         <button className="translation-button primary" type="submit">Search</button>
@@ -27,6 +25,6 @@ export function BookSearch({ pages, onSearch, onPage }: {
         {results.map(result => <button key={result.page + ':' + result.start} onClick={() => onPage(result.page)}>
           <strong>Page {result.page + 1}</strong><span>{result.snippet}</span></button>)}
       </div>}
-    </div>
-  </details>
+    </div>}
+  </div>
 }
