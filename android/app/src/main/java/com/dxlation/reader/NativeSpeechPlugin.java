@@ -1,29 +1,34 @@
 package com.dxlation.reader;
 
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.speech.RecognitionListener;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
-import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
-import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.util.ArrayList;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@CapacitorPlugin(name = "NativeSpeech")
+@CapacitorPlugin(name = "NativeSpeech", permissions = {
+    @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO })
+})
 public class NativeSpeechPlugin extends Plugin {
     private TextToSpeech speech;
     private volatile boolean ready = false;
     private final ConcurrentHashMap<String, PluginCall> pending = new ConcurrentHashMap<>();
+    private SpeechRecognizer recognizer;
+    private PluginCall recognitionCall;
 
     @Override
     public void load() {
@@ -82,30 +87,79 @@ public class NativeSpeechPlugin extends Plugin {
 
     @PluginMethod
     public void recognize(PluginCall call) {
-        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
-        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Read the English text aloud");
-        try { startActivityForResult(call, intent, "recognitionResult"); }
-        catch (ActivityNotFoundException ex) { call.reject("Speech recognition is unavailable on this device."); }
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+            call.reject("Speech recognition is unavailable on this device.");
+            return;
+        }
+        requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
     }
 
-    @ActivityCallback
-    private void recognitionResult(PluginCall call, ActivityResult result) {
-        if (call == null) return;
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
-            call.reject("Speech recognition was cancelled."); return;
+    @PermissionCallback
+    private void microphonePermissionCallback(PluginCall call) {
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            call.reject("Microphone access is needed for speaking practice.");
+            return;
         }
-        ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-        if (matches == null || matches.isEmpty()) { call.reject("No speech was recognized."); return; }
+        startRecognition(call);
+    }
+
+    private void startRecognition(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (recognitionCall != null) {
+                recognitionCall.reject("Speech recognition was replaced.");
+                recognitionCall = null;
+            }
+            if (recognizer != null) {
+                recognizer.cancel();
+                recognizer.destroy();
+            }
+            recognitionCall = call;
+            recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+            recognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) {}
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float rmsdB) {}
+                @Override public void onBufferReceived(byte[] buffer) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onPartialResults(Bundle partialResults) {}
+                @Override public void onEvent(int eventType, Bundle params) {}
+                @Override public void onError(int error) {
+                    finishRecognition(null, "Speech recognition failed (" + error + ").");
+                }
+                @Override public void onResults(Bundle results) {
+                    java.util.ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    if (matches == null || matches.isEmpty()) finishRecognition(null, "No speech was recognized.");
+                    else finishRecognition(matches.get(0), null);
+                }
+            });
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US");
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            recognizer.startListening(intent);
+        });
+    }
+
+    private void finishRecognition(String text, String error) {
+        PluginCall call = recognitionCall;
+        recognitionCall = null;
+        if (recognizer != null) {
+            recognizer.destroy();
+            recognizer = null;
+        }
+        if (call == null) return;
+        if (error != null) { call.reject(error); return; }
         JSObject response = new JSObject();
-        response.put("text", matches.get(0));
+        response.put("text", text);
         call.resolve(response);
     }
 
     @Override
     protected void handleOnDestroy() {
         cancelPending();
+        if (recognitionCall != null) { recognitionCall.reject("Speech recognition stopped."); recognitionCall = null; }
+        if (recognizer != null) { recognizer.cancel(); recognizer.destroy(); recognizer = null; }
         if (speech != null) { speech.stop(); speech.shutdown(); speech = null; }
         ready = false;
         super.handleOnDestroy();
