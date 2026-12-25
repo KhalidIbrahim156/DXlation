@@ -55,10 +55,10 @@ export function AddFileView({ onBrowse, onAdd, onBack, file, pageCount, busy }: 
   return <div className="content sanctuary-content">
     <div className="simple-page-heading"><button className="subpage-back" aria-label="Back to library" onClick={onBack}><Icon name="left" size={20}/></button><span className="library-heading-icon"><Icon name="upload" size={21}/></span><h1>Add file</h1></div>
     <div className="add-file-stage">
-      {file ? <div className="selected-file-card"><Icon name="file" size={46}/><strong title={file.name}>{file.name}</strong><span>{pageCount === null ? 'Reading PDF details…' : `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`}</span></div> :
+      {file ? <div className="selected-file-book"><div><small>File name</small><strong>{file.name}</strong></div><div><small>Pages</small><strong>{pageCount === null ? 'Loading…' : pageCount}</strong></div></div> :
         <button className="add-book-portal" onClick={onBrowse} disabled={busy}><span className="portal-book"><Icon name="upload" size={48}/></span><strong>Browse files</strong><small>PDF up to {BOOK_LIMIT_MB} MB</small></button>}
       {file && <button className="confirm-add-button" onClick={onAdd} disabled={busy || pageCount === null}>{busy ? 'Opening PDF…' : 'Add'}<Icon name="right" size={19}/></button>}
-      <button className="change-file-button" onClick={onBrowse} disabled={busy}>{file ? 'Choose a different file' : 'Select PDF'}</button>
+      {file && <button className="change-file-button" onClick={onBrowse} disabled={busy}>Choose a different file</button>}
     </div>
   </div>
 }
