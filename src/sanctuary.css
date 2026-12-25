@@ -242,9 +242,9 @@
   .workspace-brand img { width: 32px; height: 32px; }
   .workspace-brand strong { font-size: 21px; }
   .workspace-brand small { font-size: 8px; letter-spacing: .8px; }
-  .sanctuary-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); width: min(390px, calc(100% - 36px)); gap: 2px; padding: 1px 3px; border-radius: 15px; background: rgba(var(--palette-accent-rgb, 82, 116, 87), .14); border-color: var(--room-line); box-shadow: var(--room-shadow); }
+  .sanctuary-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: min(390px, calc(100% - 36px)); gap: 2px; padding: 5px 7px; border-radius: 15px; background: rgba(var(--palette-accent-rgb, 82, 116, 87), .14); border-color: var(--room-line); box-shadow: var(--room-shadow); }
   .sanctuary-nav button { padding: 0; }
-  .sanctuary-nav .nav-icon { width: 43px; height: 32px; border-radius: 10px; }
+  .sanctuary-nav .nav-icon { width: 43px; height: 37px; border-radius: 10px; }
   .app-shell .content { padding: 10px 12px 12px; }
   .library-toolbar { min-height: 43px; padding: 0 1px 7px; }
   .library-heading { gap: 7px; }
@@ -294,7 +294,7 @@
 .app-shell .library-empty > button, .app-shell .flashcard-session > .browse,
 .app-shell .vocab-card > button { justify-self: center; margin-inline: auto; }
 .app-shell .book-card .book-actions { display: flex; flex-wrap: wrap; justify-content: center; }
-.app-shell .book-card .book-title-open { text-align: center; }
+.app-shell .book-card .book-title-open { text-align: center; padding: 0; background: transparent; color: var(--room-ink); -webkit-tap-highlight-color: transparent; }
 .app-shell .profile-page .cover-actions { display: grid; justify-items: stretch; width: 100%; }
 .app-shell .profile-page .cover-actions button { width: fit-content; justify-self: center; }
 .app-shell .profile-page .cover-options-label { text-align: center; }
@@ -618,7 +618,7 @@
   background: var(--panel-soft); color: var(--room-primary); border: 1px solid var(--room-line);
 }
 .app-shell :is(.sanctuary-nav button, .library-tool-button):disabled { opacity: .55; }
-:root[data-theme] .app-shell .book-title-open h2 { color: var(--room-ink); opacity: 1; }
+:root[data-theme] .app-shell .book-title-open h2 { color: var(--room-ink); background: transparent; opacity: 1; }
 :root[data-theme] .app-shell :is(.profile-details h2, .reader-chapter-title strong) { color: var(--room-primary); }
 :root[data-theme] .app-shell :is(.book-cover-frame, .flashcard-face, .style-option, .palette-option, .settings-section) {
   background-color: var(--panel-soft); border-color: var(--room-line);
