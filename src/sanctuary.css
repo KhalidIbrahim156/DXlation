@@ -206,7 +206,12 @@
 .confirm-add-button:disabled { opacity: .55; }
 .change-file-button { min-height: 40px; padding: 8px 13px; color: var(--room-muted); font-size: 13px; }
 .add-file-error { margin: 0 14px; }
-.subview-back-row { display: flex; align-items: center; gap: 8px; width: min(100%, 620px); margin: 12px auto 0; color: var(--room-muted); }
+.subview-back-row { display: flex; align-items: center; gap: 8px; width: min(100%, 1140px); margin: 0 auto; padding: 18px 26px 0; box-sizing: border-box; color: var(--room-muted); }
+.subview-back-row .subpage-back { width: 36px; height: 36px; background: var(--panel-soft); }
+.subview-back-row + .content { padding-top: 10px; }
+@media (max-width: 680px) {
+  .subview-back-row { padding: 10px 12px 0; }
+}
 .add-book-portal { width: 142px; min-height: 190px; padding: 18px 8px; gap: 9px; border-radius: 14px 22px 22px 14px; box-shadow: 5px 2px 0 var(--panel-raised), 9px 3px 0 var(--room-line); }
 .add-book-portal .portal-book { width: auto; height: auto; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .add-book-portal strong { font-size: 18px; }
