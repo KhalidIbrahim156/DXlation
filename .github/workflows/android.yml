@@ -40,7 +40,15 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee "$RUNNER_TEMP/android-build.log"
+          if ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee "$RUNNER_TEMP/android-build.log"; then
+            exit 0
+          else
+            build_status=$?
+            failure_details=$(grep -E 'What went wrong:|Execution failed for task|error:|Could not resolve|Could not find' "$RUNNER_TEMP/android-build.log" | tail -n 12 | tr '\n' ' ')
+            if [ -z "$failure_details" ]; then failure_details=$(tail -n 12 "$RUNNER_TEMP/android-build.log" | tr '\n' ' '); fi
+            echo "::error title=Android Gradle build failed::$failure_details"
+            exit "$build_status"
+          fi
       - name: Upload Android build log on failure
         if: failure()
         uses: actions/upload-artifact@v4
