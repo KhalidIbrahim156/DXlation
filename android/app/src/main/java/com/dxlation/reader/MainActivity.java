@@ -4,12 +4,14 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Toast;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private long lastHomeBackPress = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +47,33 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideSystemBars();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (bridge == null || bridge.getWebView() == null) {
+            super.onBackPressed();
+            return;
+        }
+        bridge.getWebView().evaluateJavascript(
+            "document.documentElement.dataset.dxlationHome === 'true'",
+            atHome -> {
+                if ("true".equals(atHome)) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastHomeBackPress < 2000) {
+                        finish();
+                    } else {
+                        lastHomeBackPress = now;
+                        Toast.makeText(this, "Press back again to exit", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    bridge.getWebView().evaluateJavascript(
+                        "window.dispatchEvent(new Event('dxlation:android-back'))",
+                        null
+                    );
+                }
+            }
+        );
     }
 
 }

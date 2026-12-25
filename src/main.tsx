@@ -402,6 +402,23 @@ function App() {
     }
   }, [])
 
+  useLayoutEffect(() => {
+    window.document.documentElement.dataset.dxlationHome = String(view === 'library' && !profileId)
+  }, [view, profileId])
+
+  useEffect(() => {
+    function onAndroidBack() {
+      if (selectedWord) { setSelectedWord(null); return }
+      if (listeningMode) { setListeningMode(false); return }
+      if (view === 'reader') { changeView('library'); return }
+      if (view === 'library') { if (profileId) setProfileId(null); return }
+      if (subviews.includes(view)) { backFromSubview(); return }
+      changeView('library')
+    }
+    window.addEventListener('dxlation:android-back', onAndroidBack)
+    return () => window.removeEventListener('dxlation:android-back', onAndroidBack)
+  }, [view, profileId, selectedWord, listeningMode])
+
   return <SelectionTranslator config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className={`app-shell flex min-h-screen${view === 'reader' ? (readerChrome ? ' reader-chrome-visible' : ' reader-chrome-hidden') + (listeningMode ? ' reader-listening' : '') : ''}`}>
@@ -437,7 +454,7 @@ function App() {
             if ((event.target as HTMLElement).closest('button, input, select, [data-no-selection]')) return
             setReaderChrome(value => !value)
           }}>
-            <ReaderPassages text={document.pages[page] ?? ''} translations={showArabic ? translations[page] : undefined}
+            <ReaderPassages text={document.pages[page] ?? ''} translations={translations[page]} translationsVisible={showArabic}
               googleAttribution={sources[page] === 'offline'}
               annotations={annotations.filter(entry => entry.bookId === annotationBookId && entry.page === page)} search={bookSearch} onWord={selectWord}
               onPractice={text => { if (!busy) { setPracticeText(text); changeView('speaking') } }}

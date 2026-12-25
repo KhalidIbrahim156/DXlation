@@ -13,6 +13,7 @@ import { GoogleAttribution } from './GoogleAttribution'
 type Props = {
   text: string
   translations?: SentencePair[]
+  translationsVisible?: boolean
   annotations: Annotation[]
   search: string
   onWord: (word: string, context: string) => void
@@ -22,7 +23,7 @@ type Props = {
   onListeningModeChange: (enabled: boolean) => void
 }
 
-export function ReaderPassages({ text, translations, annotations, search, onWord, onPractice, googleAttribution, listeningMode, onListeningModeChange }: Props) {
+export function ReaderPassages({ text, translations, translationsVisible = true, annotations, search, onWord, onPractice, googleAttribution, listeningMode, onListeningModeChange }: Props) {
   const sentences = useMemo(() => splitSentences(text), [text])
   const [playback, setPlayback] = useState<Playback>({ status: 'idle', index: null, error: '' })
   const [player] = useState(() => new ReaderPlayer(setPlayback))
@@ -116,7 +117,7 @@ export function ReaderPassages({ text, translations, annotations, search, onWord
         ? <div className="bilingual">{sentences.map((sentence, index) =>
             <div className={'sentence-pair' + (index > 0 && sentences[index - 1].paragraph !== sentence.paragraph ? ' new-paragraph' : '')} key={index}>
               <p className="english-sentence" lang="en" dir="ltr">{listeningMode && revealed !== index ? <button className="translation-button" onClick={() => setRevealed(index)}>Reveal sentence {index + 1}</button> : english(index)}</p>
-              {translations[index]?.ar && <p className="arabic-sentence" lang="ar" dir="rtl">{translations[index].ar}</p>}
+              {translations[index]?.ar && <p className={'arabic-sentence' + (translationsVisible ? '' : ' translation-hidden')} lang="ar" dir="rtl" aria-hidden={!translationsVisible}>{translations[index].ar}</p>}
               {practicePanel(index)}
             </div>)}</div>
         : <div className="prose">{Array.from(new Set(sentences.map(s => s.paragraph))).map(paragraph =>
