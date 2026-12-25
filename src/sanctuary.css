@@ -127,10 +127,7 @@
   color: var(--room-ink); background: var(--panel); border: 1px solid var(--room-line); box-shadow: var(--room-shadow); border-radius: 16px;
 }
 .app-shell .book-card { padding: 12px; gap: 9px; }
-.book-cover-actions { position: relative; width: 100%; }
-.app-shell .book-cover-actions .book-profile-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; }
-.book-card-read { position: absolute; z-index: 2; left: 50%; bottom: 10px; display: inline-flex; align-items: center; justify-content: center; min-width: 82px; min-height: 38px; padding: 8px 17px; border: 1px solid color-mix(in srgb, var(--room-button, var(--room-primary)) 50%, white); border-radius: 12px; background: var(--room-button, var(--room-primary)); color: var(--room-button-text, #fff); box-shadow: 0 3px 12px #0005; font-size: 14px; font-weight: 650; line-height: 1; transform: translateX(-50%); }
-.book-card-read:disabled { opacity: .65; }
+.app-shell .book-card .book-profile-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; }
 .app-shell .book-cover-frame { height: clamp(150px, 22vw, 245px); background: var(--panel-soft); border: 1px solid var(--room-line); border-radius: 10px; }
 .app-shell .book-cover-image { object-fit: contain; }
 .app-shell .book-cover-placeholder { color: var(--room-gold); opacity: .85; }
@@ -396,7 +393,6 @@
 .profile-title-form textarea { resize: vertical; }
 .profile-cover-open { position: relative; }
 .cover-open-overlay { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
-.cover-open-overlay > span { display: inline-flex; align-items: center; justify-content: center; min-width: 82px; min-height: 38px; padding: 8px 17px; border: 1px solid color-mix(in srgb, var(--room-button, var(--room-primary)) 50%, white); border-radius: 12px; background: var(--room-button, var(--room-primary)); color: var(--room-button-text, #fff); box-shadow: 0 3px 12px #0005; font-size: 14px; font-weight: 650; line-height: 1; }
 .cover-open-overlay:disabled { cursor: default; }
 .cover-open-overlay:disabled > span { opacity: .72; }
 .app-shell :is(.book-title-open h2, .profile-details h2) { white-space: pre-wrap; overflow-wrap: anywhere; }

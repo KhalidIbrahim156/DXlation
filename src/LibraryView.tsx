@@ -170,12 +170,13 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
           <button className="translation-button" onClick={() => setEditingCategories(false)}>Done</button>
         </div>}
         <div className="profile-cover profile-cover-open"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/>
-          <button className="cover-open-overlay" aria-label={profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to read' : 'Read book'} title="Read book" disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)} onClick={() => onOpen(profile.id)}><span>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add chapter' : 'Read'}</span></button>
+          <button className="cover-open-overlay" aria-label="Open book cover" title="Open book" disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)} onClick={() => onOpen(profile.id)}/>
         </div>
         <div className="profile-details">{profile.displayType && <span className="type-badge">{profile.displayType}</span>}<h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>
-          <div className="profile-actions"><button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
+          <div className="profile-actions"><button className="translation-button" onClick={() => onOpen(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="book" size={18}/> Read</button>
+            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
           <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
             <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button></div>
           {profile.kind === 'custom' && <CustomChapters key={profile.id} book={profile} onUpdate={updateBook}/>}
@@ -221,10 +222,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       : !visible.length ? <p className="empty sanctuary-empty">No books match this search or category.</p>
       : <div className="book-grid">{visible.map(book => {
           return <article className="book-card" key={book.id}>
-            <div className="book-cover-actions">
-              <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
-              <button className="book-card-read" disabled={busy} onClick={() => onOpen(book.id)}>Read</button>
-            </div>
+            <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
             <button className="book-title-open" onClick={() => onProfileChange(book.id)}><h2 title={book.title}>{book.title}</h2></button>
           </article>
         })}</div>}
