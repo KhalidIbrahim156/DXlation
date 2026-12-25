@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
 
-export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'headphones' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort' | 'trash' | 'sun' | 'moon' | 'edit' | 'eye' | 'eye-off'
+export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'headphones' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort' | 'trash' | 'sun' | 'moon' | 'edit' | 'eye' | 'eye-off' | 'more'
 const paths: Record<IconName, React.ReactNode> = {
   eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
   'eye-off': <><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3 3.5M6.2 6.2C3.5 8 2 12 2 12s3.5 6 10 6c1.4 0 2.7-.3 3.8-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>,
+  more: <><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></>,
   edit: <><path d="m4 16 11-11 4 4L8 20H4zM13 7l4 4M4 20h16"/></>,
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></>,
   moon: <path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z"/>,

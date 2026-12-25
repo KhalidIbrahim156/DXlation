@@ -4,13 +4,13 @@ import { BOOK_LIMIT_MB } from './file-limits'
 
 const WordToPdf = lazy(() => import('./WordToPdf').then(module => ({ default: module.WordToPdf })))
 
-export type View = 'reader' | 'library' | 'history' | 'features' | 'add' | 'convert' | 'vocabulary' | 'flashcards' | 'settings' | 'guide' | 'notes' | 'quiz' | 'statistics' | 'speaking' | 'study' | 'challenge'
+export type View = 'reader' | 'library' | 'history' | 'features' | 'add' | 'convert' | 'vocabulary' | 'flashcards' | 'settings' | 'more' | 'guide' | 'notes' | 'quiz' | 'statistics' | 'speaking' | 'study' | 'challenge'
 const tabs: { view: View; label: string; icon: IconName; active: View[] }[] = [
   { view: 'library', label: 'Library', icon: 'library', active: ['library', 'reader', 'add'] },
   { view: 'history', label: 'History', icon: 'history', active: ['history'] },
-  { view: 'features', label: 'Features', icon: 'spark', active: ['features', 'convert', 'flashcards', 'notes', 'quiz', 'statistics', 'speaking', 'study', 'challenge', 'guide'] },
+  { view: 'features', label: 'Features', icon: 'spark', active: ['features', 'convert', 'flashcards', 'notes', 'quiz', 'speaking', 'study', 'challenge', 'guide'] },
   { view: 'vocabulary', label: 'Dictionary', icon: 'vocabulary', active: ['vocabulary'] },
-  { view: 'settings', label: 'Settings', icon: 'settings', active: ['settings'] },
+  { view: 'more', label: 'More', icon: 'more', active: ['more', 'settings', 'statistics'] },
 ]
 
 export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View; onNavigate: (view: View) => void; disabled: boolean }) {
@@ -20,6 +20,23 @@ export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View
       <span className="nav-icon"><Icon name={tab.icon} size={24}/></span>
     </button>
   })}</nav>
+}
+
+export function MoreView({ onNavigate }: { onNavigate: (view: View) => void }) {
+  const links: { view: View; title: string; description: string; icon: IconName }[] = [
+    { view: 'settings', title: 'Settings', description: 'Appearance, translation, reading and backup preferences.', icon: 'settings' },
+    { view: 'statistics', title: 'Statistics', description: 'Reading time, page visits, saved words and quiz activity.', icon: 'chart' },
+  ]
+  return <div className="content sanctuary-content more-content">
+    <div className="simple-page-heading"><span className="library-heading-icon"><Icon name="more" size={21}/></span><h1>More</h1></div>
+    <section className="more-links" aria-label="More options">
+      {links.map(link => <button className="more-link" key={link.view} onClick={() => onNavigate(link.view)}>
+        <span className="more-link-icon"><Icon name={link.icon} size={21}/></span>
+        <span className="more-link-copy"><strong>{link.title}</strong><small>{link.description}</small></span>
+        <Icon name="chevron" size={19}/>
+      </button>)}
+    </section>
+  </div>
 }
 
 const features: { view: View; title: string; description: string; icon: IconName }[] = [
@@ -32,7 +49,6 @@ const features: { view: View; title: string; description: string; icon: IconName
   { view: 'notes', title: 'Highlights & notes', description: 'Revisit marked passages', icon: 'file' },
   { view: 'study', title: 'AI study', description: 'Ask about the current page', icon: 'layers' },
   { view: 'challenge', title: 'Daily challenge', description: 'Practice a little each day', icon: 'spark' },
-  { view: 'statistics', title: 'Statistics', description: 'See your reading activity', icon: 'chart' },
   { view: 'guide', title: 'Feature guide', description: 'Explore the workspace', icon: 'reader' },
 ]
 
