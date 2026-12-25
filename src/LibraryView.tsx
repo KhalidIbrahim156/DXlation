@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, type BookSummary } from './library'
+import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, saveBookTitle, type BookSummary } from './library'
 import { Icon } from './icons'
 import { BookCover } from './BookCover'
 import { BookCategories } from './BookCategories'
@@ -36,6 +36,10 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
   const [creatingBook, setCreatingBook] = useState(false)
   const [bookTitle, setBookTitle] = useState('')
   const [creating, setCreating] = useState(false)
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleDraft, setTitleDraft] = useState('')
+  const [savingTitle, setSavingTitle] = useState(false)
+  const [titleError, setTitleError] = useState('')
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -86,6 +90,17 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     } catch { setError('Could not create the custom book.') }
     finally { setCreating(false) }
   }
+  async function renameBook(book: BookSummary) {
+    const title = titleDraft.trim()
+    if (!title || savingTitle) return
+    setSavingTitle(true); setTitleError('')
+    try {
+      await saveBookTitle(book.id, title)
+      setBooks(items => items?.map(item => item.id === book.id ? { ...item, title } : item) ?? [])
+      setEditingTitle(false)
+    } catch { setTitleError('Could not save the book title. Please try again.') }
+    finally { setSavingTitle(false) }
+  }
   const visible = (books ?? []).filter(book => book.title.toLowerCase().includes(query.trim().toLowerCase()) &&
     (category === 'All' || (category === 'Uncategorized' ? !bookCategories(book).length : bookCategories(book).includes(category)))).sort((a, b) =>
       sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
@@ -96,7 +111,16 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     const percent = profile.kind === 'custom' && !profile.chapters?.length ? 0 : profile.pageCount > 1 ? Math.round(currentPage / (profile.pageCount - 1) * 100) : 100
     return <div className="content library-content sanctuary-content profile-page">
       <section className="book-profile" aria-label={`${profile.title} book profile`}>
-        <button className="profile-back" onClick={() => onProfileChange(null)}><Icon name="left" size={18}/> Back to library</button>
+        <div className="profile-header">
+          <button className="profile-back" onClick={() => { setEditingTitle(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
+          <button className="profile-edit-title translation-button" aria-expanded={editingTitle} onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(!editingTitle) }}><Icon name="edit" size={18}/> Edit title</button>
+        </div>
+        {editingTitle && <form className="profile-title-form" onSubmit={event => { event.preventDefault(); void renameBook(profile) }}>
+          <label>Book title<input autoFocus required maxLength={200} value={titleDraft} onChange={event => setTitleDraft(event.target.value)}/></label>
+          <div><button className="browse" disabled={savingTitle || !titleDraft.trim()}>{savingTitle ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="translation-button" disabled={savingTitle} onClick={() => setEditingTitle(false)}>Cancel</button></div>
+          {titleError && <p className="error" role="alert">{titleError}</p>}
+        </form>}
         <div className="profile-cover"><BookCover book={profile} onUpdate={updateCover} expandedActions/></div>
         <div className="profile-details"><span className="type-badge">{profile.kind === 'custom' ? 'Custom book' : 'PDF'} · {profile.kind === 'custom' ? (profile.chapters?.length ?? 0) + ' chapters' : profile.pageCount + ' pages'}</span><h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>

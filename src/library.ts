@@ -93,6 +93,14 @@ export function saveBookCategory(id: string, category: string): Promise<void> {
   return enqueue(async () => { await books().update(id, { category: category.trim().slice(0, 40) || 'Uncategorized' }) })
 }
 
+export function saveBookTitle(id: string, title: string): Promise<void> {
+  const name = title.trim().slice(0, 200)
+  if (!name) return Promise.reject(new Error('Enter a book title.'))
+  return enqueue(async () => {
+    if (!await books().update(id, { title: name })) throw new Error('Book not found.')
+  })
+}
+
 export function bookCategories(book: BookSummary): string[] {
   return book.categories ?? (book.category && book.category !== 'Uncategorized' ? [book.category] : [])
 }
