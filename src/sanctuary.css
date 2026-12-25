@@ -262,6 +262,26 @@
   .feature-orb-1 { width: 132px; height: 132px; margin-right: 0; transform: translateX(18px); }
   .feature-orb strong { font-size: 16px; }
 }
+
+/* Center action groups and their labels consistently at every screen width. */
+.app-shell :is(.browse, .translation-button, .confirm-add-button, .change-file-button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  margin-inline: 0; text-align: center; white-space: normal;
+}
+.app-shell :is(.book-actions, .word-dialog-actions, .translation-actions, .cover-actions,
+  .profile-actions, .profile-shortcuts, .book-confirm > div) {
+  justify-content: center; align-items: center; gap: 8px;
+}
+.app-shell .library-intro { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.app-shell .library-intro .eyebrow { justify-content: center; }
+.app-shell .library-empty > button, .app-shell .flashcard-session > .browse,
+.app-shell .vocab-card > button { justify-self: center; margin-inline: auto; }
+.app-shell .book-card .book-actions { display: flex; flex-wrap: wrap; justify-content: center; }
+.app-shell .book-card .book-title-open { text-align: center; }
+.app-shell .profile-page .cover-actions { display: grid; justify-items: stretch; width: 100%; }
+.app-shell .profile-page .cover-actions button { width: 100%; }
+.app-shell .profile-page .cover-options-label { text-align: center; }
+.app-shell .profile-page :is(.profile-actions, .profile-shortcuts) button { width: 100%; }
 @media (max-width: 680px) {
   .app-shell .content { box-sizing: border-box; width: 100%; padding: 12px 14px 22px; }
   .app-shell h1 { margin: 0; font-size: clamp(24px, 7vw, 32px); line-height: 1.16; letter-spacing: -.65px; overflow-wrap: anywhere; }

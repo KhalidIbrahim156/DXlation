@@ -158,7 +158,6 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size
   h1 { letter-spacing: -1.8px; }
   .upload-zone { flex-wrap: wrap; padding: 16px; gap: 12px; }
   .upload-icon { width: 40px; height: 40px; }
-  .browse { margin-left: 52px; }
   .reader-header, .reader-footer, .provider-panel { padding: 14px 16px; }
   .reading-area { padding: 20px; min-height: 220px; }
   .prose { font-size: 17px; line-height: 1.75; }
