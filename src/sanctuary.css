@@ -617,6 +617,7 @@
   background: var(--panel-soft); color: var(--room-primary); border: 1px solid var(--room-line);
 }
 .app-shell :is(.sanctuary-nav button, .library-tool-button):disabled { opacity: .55; }
+:root[data-theme] .app-shell :is(.book-title-open h2, .profile-details h2, .reader-chapter-title strong) { color: var(--room-primary); }
 :root[data-theme] .app-shell :is(.book-cover-frame, .flashcard-face, .style-option, .palette-option, .settings-section) {
   background-color: var(--panel-soft); border-color: var(--room-line);
 }

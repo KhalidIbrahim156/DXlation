@@ -418,12 +418,12 @@ function App() {
             <button className="reader-exit reader-top-icon" onClick={() => changeView('library')} aria-label="Exit reader and return to library" title="Exit reader"><Icon name="left" size={20}/></button>
             <div className="reader-chapter-title" title={chapterTitle}><strong>{chapterTitle}</strong><small>{document.name}</small></div>
             <div className="reader-topbar-actions">
-              <button className="reader-top-icon" aria-label={translations[page] ? (showArabic ? 'Hide translation' : 'Show translation') : 'Translate this page'} title={translations[page] ? 'Toggle translation' : 'Translate this page'} disabled={translating || translatingBook || busy}
+              <button className="reader-top-icon" aria-label={translations[page] ? (showArabic ? 'Hide translation' : 'Show translation') : 'Translate this page'} title={translations[page] ? (showArabic ? 'Hide translation' : 'Show translation') : 'Translate this page'} aria-pressed={!!translations[page] && showArabic} disabled={translating || translatingBook || busy}
                 onClick={() => {
                   if (!document.pages[page]?.trim() && (pendingScan || document.pages.some(text => !text.trim()))) { void runOcr(); return }
                   if (translations[page]) setShowArabic(value => !value)
                   else { setShowArabic(true); start(false) }
-                }}><Icon name="vocabulary" size={21}/></button>
+                }}>{translations[page] ? <Icon name={showArabic ? 'eye' : 'eye-off'} size={21}/> : <Icon name="vocabulary" size={21}/>}</button>
               <button className="reader-top-icon" aria-label="Toggle listening mode" aria-pressed={listeningMode} title="Listening mode" onClick={() => setListeningMode(value => !value)}><Icon name="headphones" size={21}/></button>
               <BookSearch key={document.id ?? document.name} pages={document.pages} onSearch={setBookSearch}
                 open={readerMenu === 'search'} onToggle={() => setReaderMenu(value => value === 'search' ? null : 'search')}
