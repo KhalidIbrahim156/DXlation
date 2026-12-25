@@ -5,6 +5,7 @@ import { palettes } from './palettes'
 import { SpeechSettings } from './SpeechSettings'
 import { BackupSettings } from './BackupSettings'
 import { ProviderSettings } from './ProviderSettings'
+import { Icon } from './icons'
 import type { CloudProvider, Provider } from './providers'
 
 type Props = {
@@ -26,12 +27,17 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
   return <div className="content settings-content">
     <div className="intro"><div className="eyebrow"><span/> READING WORKSPACE</div><h1>Reader settings</h1><p>Adjust the reading experience on this device.</p></div>
     <section className="settings-card">
-      <div className="settings-section"><h2>Translation provider</h2>
-        <p>Choose a provider. Cloud API keys are kept in memory for this session. Android also offers an offline model.</p>
-        <ProviderSettings {...providerProps} defaultOpen/>
-      </div>
-      <SpeechSettings/>
-      <BackupSettings/>
+      <fieldset className="settings-section appearance-section">
+        <legend>Appearance</legend>
+        <p>Choose a light or dark appearance for the whole workspace.</p>
+        <div className="appearance-modes">
+          {([false, true] as const).map(dark => <label key={String(dark)}>
+            <input type="radio" name="appearance-mode" checked={settings.darkMode === dark}
+              onChange={() => update('darkMode', dark)}/>
+            <Icon name={dark ? 'moon' : 'sun'} size={19}/>{dark ? 'Dark' : 'Light'}
+          </label>)}
+        </div>
+      </fieldset>
       <fieldset className="settings-section">
         <legend>Color theme</legend>
         <p>Choose a palette for the workspace. Each palette works in light and dark mode.</p>
@@ -46,17 +52,17 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
           <strong>{palette.name}</strong>
         </label>)}</div>
       </fieldset>
+      <div className="settings-section"><h2>Translation provider</h2>
+        <p>Choose a provider. Cloud API keys are kept in memory for this session. Android also offers an offline model.</p>
+        <ProviderSettings {...providerProps} defaultOpen/>
+      </div>
+      <SpeechSettings/>
+      <BackupSettings/>
       <div className="settings-section">
         <div className="settings-heading"><h2>Text size</h2><span className="size-value">{settings.fontSize}px</span></div>
         <p>Adjust English and Arabic text in the reader.</p>
         <div className="size-control"><span aria-hidden="true">A</span><input type="range" min="14" max="32" step="1"
           aria-label="Reader font size" value={settings.fontSize} onChange={e => update('fontSize', Number(e.target.value))}/><span aria-hidden="true">A</span></div>
-      </div>
-      <div className="settings-section">
-        <div className="settings-heading"><div><h2>Dark mode</h2><p>Use a darker appearance throughout the workspace.</p></div>
-          <label className="toggle-control"><input type="checkbox" checked={settings.darkMode}
-            onChange={e => update('darkMode', e.target.checked)} aria-label="Dark mode"/><span aria-hidden="true"/></label>
-        </div>
       </div>
       <div className="settings-section">
         <div className="settings-heading"><div><h2>Workspace guide and translation</h2><p>Show the feature guide and allow text selection translation throughout the interface. Reader selection remains available when this is off.</p></div>

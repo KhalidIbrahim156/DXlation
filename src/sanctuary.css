@@ -541,17 +541,19 @@
   --room-button-text: #fff;
 }
 :root[data-theme="dark"] {
-  --room: color-mix(in srgb, var(--palette-deep) 48%, #171719);
-  --panel: color-mix(in srgb, var(--palette-deep) 58%, #252529);
-  --panel-soft: color-mix(in srgb, var(--palette-accent) 24%, var(--panel));
-  --panel-raised: color-mix(in srgb, var(--palette-accent) 38%, var(--panel));
+  color-scheme: dark;
+  --room: color-mix(in srgb, var(--palette-deep) 55%, #171719);
+  --panel: color-mix(in srgb, var(--palette-deep) 65%, #252529);
+  --panel-soft: color-mix(in srgb, var(--palette-accent) 28%, var(--panel));
+  --panel-raised: color-mix(in srgb, var(--palette-accent) 42%, var(--panel));
   --room-line: color-mix(in srgb, var(--palette-bright) 29%, #3c3b41);
   --room-ink: color-mix(in srgb, var(--palette-bright) 16%, #f4f0f1);
   --room-muted: color-mix(in srgb, var(--palette-bright) 24%, #bdb7be);
   --room-primary: var(--palette-bright);
-  --room-button: var(--palette-bright);
-  --room-button-text: var(--palette-deep);
+  --room-button: color-mix(in srgb, var(--palette-accent) 70%, var(--palette-deep));
+  --room-button-text: #fff;
 }
+:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme] .app-shell {
   background: radial-gradient(ellipse at 90% 78%, color-mix(in srgb, var(--palette-accent) 12%, transparent), transparent 40%), var(--room);
   color: var(--room-ink);
@@ -589,3 +591,15 @@
 .preview-nav { display: flex; align-items: center; gap: 4px; }
 .preview-nav b:first-child { width: 10px; height: 10px; border-radius: 50%; background: var(--preview-accent); }
 .preview-nav b:last-child { width: 65%; height: 8px; border-radius: 8px; background: var(--preview-bright); }
+.appearance-modes {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 340px);
+  margin-top: 14px; overflow: hidden; border: 1px solid var(--room-line); border-radius: 12px;
+}
+.appearance-modes label {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 12px; color: var(--room-ink); cursor: pointer;
+}
+.appearance-modes label + label { border-left: 1px solid var(--room-line); }
+.appearance-modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.appearance-modes label:has(input:checked) { background: var(--room-button); color: var(--room-button-text); }
+.appearance-modes label:focus-within { outline: 2px solid var(--room-primary); outline-offset: -3px; }

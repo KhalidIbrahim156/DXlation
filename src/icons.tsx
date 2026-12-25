@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react'
 
-export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'headphones' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort' | 'trash'
+export type IconName = 'book' | 'reader' | 'library' | 'vocabulary' | 'settings' | 'upload' | 'file' | 'left' | 'right' | 'shield' | 'layers' | 'check' | 'chevron' | 'volume' | 'headphones' | 'cards' | 'quiz' | 'chart' | 'mic' | 'history' | 'spark' | 'search' | 'home' | 'sort' | 'trash' | 'sun' | 'moon'
 const paths: Record<IconName, React.ReactNode> = {
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></>,
+  moon: <path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5Z"/>,
   history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3.5 2"/></>,
   spark: <><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
