@@ -37,6 +37,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
   const [bookTitle, setBookTitle] = useState('')
   const [creating, setCreating] = useState(false)
   const [editingTitle, setEditingTitle] = useState(false)
+  const [editingCategories, setEditingCategories] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
   const [savingTitle, setSavingTitle] = useState(false)
   const [titleError, setTitleError] = useState('')
@@ -123,12 +124,13 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     return <div className="content library-content sanctuary-content profile-page">
       <section className="book-profile" aria-label={`${profile.title} book profile`}>
         <div className="profile-header">
-          <button className="profile-back" onClick={() => { setEditingTitle(false); setEditMenuOpen(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
+          <button className="profile-back" onClick={() => { setEditingTitle(false); setEditingCategories(false); setEditMenuOpen(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
           <div className="profile-edit-menu" ref={editMenu}>
             <button className="profile-edit-title translation-button" aria-expanded={editMenuOpen} onClick={() => setEditMenuOpen(!editMenuOpen)}><Icon name="edit" size={18}/> Edit</button>
             {editMenuOpen && <div className="profile-edit-options">
-              <button onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(true); setEditMenuOpen(false) }}><Icon name="edit" size={17}/> Edit title</button>
+              <button onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(true); setEditingCategories(false); setEditMenuOpen(false) }}><Icon name="edit" size={17}/> Edit title</button>
               <button onClick={() => { setEditMenuOpen(false); coverActions.current?.choose() }}><Icon name="upload" size={17}/> Change cover</button>
+              <button onClick={() => { setEditingCategories(true); setEditingTitle(false); setEditMenuOpen(false) }}><Icon name="layers" size={17}/> Edit categories</button>
               {profile.kind !== 'custom' && profile.coverSource !== 'pdf' && <button onClick={() => { setEditMenuOpen(false); coverActions.current?.restorePdf() }}><Icon name="file" size={17}/> Use PDF cover</button>}
             </div>}
           </div>
@@ -139,6 +141,10 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
             <button type="button" className="translation-button" disabled={savingTitle} onClick={() => setEditingTitle(false)}>Cancel</button></div>
           {titleError && <p className="error" role="alert">{titleError}</p>}
         </form>}
+        {editingCategories && <div className="profile-category-panel">
+          <BookCategories key={profile.id} book={profile} options={categories} onChange={names => categorize(profile, names)} onCreate={registerCategory}/>
+          <button className="translation-button" onClick={() => setEditingCategories(false)}>Done</button>
+        </div>}
         <div className="profile-cover"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/></div>
         <div className="profile-details"><span className="type-badge">{profile.kind === 'custom' ? 'Custom book' : 'PDF'} · {profile.kind === 'custom' ? (profile.chapters?.length ?? 0) + ' chapters' : profile.pageCount + ' pages'}</span><h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
@@ -148,7 +154,6 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
           <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
             <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button></div>
           {profile.kind === 'custom' && <CustomChapters key={profile.id} book={profile} onUpdate={updateBook}/>}
-          <BookCategories key={profile.id} book={profile} options={categories} onChange={names => categorize(profile, names)} onCreate={registerCategory}/>
         </div>
       </section>
     </div>

@@ -373,6 +373,8 @@
 .profile-title-form label { display: grid; gap: 6px; color: var(--room-ink); }
 .profile-title-form input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }
 .profile-title-form > div { display: flex; gap: 8px; }
+.profile-category-panel { grid-column: 1 / -1; width: 100%; display: grid; gap: 10px; justify-items: start; }
+.profile-category-panel .book-categories-editor { width: 100%; }
 .profile-page .profile-cover { width: 100%; min-width: 0; }
 .profile-page .profile-cover .book-cover-frame { width: 100%; height: clamp(220px, 48vw, 300px); overflow: hidden; }
 .profile-page .cover-options { display: grid; gap: 7px; margin-top: 12px; }
