@@ -266,7 +266,7 @@
 /* Center action groups and their labels consistently at every screen width. */
 .app-shell :is(.browse, .translation-button, .confirm-add-button, .change-file-button) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  margin-inline: 0; text-align: center; white-space: normal;
+  width: fit-content; max-width: 100%; justify-self: center; margin-inline: 0; text-align: center; white-space: normal;
 }
 .app-shell :is(.book-actions, .word-dialog-actions, .translation-actions, .cover-actions,
   .profile-actions, .profile-shortcuts, .book-confirm > div) {
@@ -279,9 +279,9 @@
 .app-shell .book-card .book-actions { display: flex; flex-wrap: wrap; justify-content: center; }
 .app-shell .book-card .book-title-open { text-align: center; }
 .app-shell .profile-page .cover-actions { display: grid; justify-items: stretch; width: 100%; }
-.app-shell .profile-page .cover-actions button { width: 100%; }
+.app-shell .profile-page .cover-actions button { width: fit-content; justify-self: center; }
 .app-shell .profile-page .cover-options-label { text-align: center; }
-.app-shell .profile-page :is(.profile-actions, .profile-shortcuts) button { width: 100%; }
+.app-shell .profile-page :is(.profile-actions, .profile-shortcuts) button { width: fit-content; justify-self: center; }
 @media (max-width: 680px) {
   .app-shell .content { box-sizing: border-box; width: 100%; padding: 12px 14px 22px; }
   .app-shell h1 { margin: 0; font-size: clamp(24px, 7vw, 32px); line-height: 1.16; letter-spacing: -.65px; overflow-wrap: anywhere; }
@@ -362,7 +362,7 @@
 .profile-details .book-progress { width: 100%; background: var(--panel-raised); }
 .app-shell .profile-page { padding: clamp(12px, 3vw, 28px); }
 .app-shell .profile-page .book-profile { margin: 0 auto; align-items: start; }
-.profile-page .profile-back { min-height: 38px; padding: 6px 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }
+.profile-page .profile-back { width: fit-content; min-height: 38px; padding: 6px 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }
 .profile-page .profile-cover { width: 100%; min-width: 0; }
 .profile-page .profile-cover .book-cover-frame { width: 100%; height: clamp(220px, 48vw, 300px); overflow: hidden; }
 .profile-page .cover-options { display: grid; gap: 7px; margin-top: 12px; }
@@ -424,7 +424,7 @@
 .reader-chrome-hidden .reader-content .reading-area { min-height: 100dvh; padding-top: clamp(38px, 8vh, 86px); }
 @media (max-width: 680px) {
   .book-profile { grid-template-columns: 1fr; justify-items: center; width: min(100%, 430px); margin: 12px auto; }
-  .profile-back { justify-self: stretch; }
+  .profile-back { justify-self: start; }
   .profile-cover { width: min(60vw, 210px); }
   .profile-details { width: 100%; justify-items: center; text-align: center; }
   .profile-details .book-progress { max-width: 340px; }

@@ -5,7 +5,7 @@ import { samplePages } from './sample'
 import { defaultModels, providerNames, providers, type Provider, type CloudProvider } from './providers'
 import { offlineAvailable } from './offline-model.ts'
 import { usePageTranslations } from './usePageTranslations'
-import { WorkspaceHeader, WorkspaceNavigation, FeatureHub, AddFileView, ConverterView, type View } from './WorkspaceNavigation'
+import { WorkspaceNavigation, FeatureHub, AddFileView, ConverterView, type View } from './WorkspaceNavigation'
 import { HistoryView } from './HistoryView'
 import { markHistoryOpened } from './reading-history'
 import { LibraryView } from './LibraryView'
@@ -384,7 +384,6 @@ function App() {
     source={{ book: document.name, bookId: annotationBookId, page, style: settings.arabicStyle }} workspaceEnabled={settings.workspaceGuide}
     onAnnotationsChanged={annotationsChanged}><div className={`app-shell flex min-h-screen${view === 'reader' ? (readerChrome ? ' reader-chrome-visible' : ' reader-chrome-hidden') + (listeningMode ? ' reader-listening' : '') : ''}`}>
     <main className="main min-w-0 flex-1">
-      {view !== 'reader' && !(view === 'library' && profileId) && <WorkspaceHeader onNavigate={changeView} disabled={busy}/>}
       <input ref={input} type="file" accept=".pdf,application/pdf" onChange={onChange} hidden/>
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}

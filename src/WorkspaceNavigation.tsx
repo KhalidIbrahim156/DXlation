@@ -12,16 +12,6 @@ const tabs: { view: View; label: string; icon: IconName; active: View[] }[] = [
   { view: 'settings', label: 'Settings', icon: 'settings', active: ['settings'] },
 ]
 
-export function WorkspaceHeader({ onNavigate, disabled }: {
-  onNavigate: (view: View) => void; disabled: boolean
-}) {
-  return <header className="workspace-header">
-    <button className="workspace-brand" onClick={() => onNavigate('library')} disabled={disabled} aria-label="DXlation library">
-      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt=""/>
-    </button>
-  </header>
-}
-
 export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View; onNavigate: (view: View) => void; disabled: boolean }) {
   return <nav className="sanctuary-nav" aria-label="Main navigation">{tabs.map(tab => {
     const active = tab.active.includes(view)
