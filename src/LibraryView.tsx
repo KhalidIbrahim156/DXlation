@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, saveBookTitle, type BookSummary } from './library'
+import { bookCategories, createCustomBook, listBooks, removeBook, saveBookCategories, saveBookDisplayType, saveBookTitle, type BookSummary } from './library'
 import { Icon } from './icons'
 import { BookCover, type BookCoverActions } from './BookCover'
 import { BookCategories } from './BookCategories'
@@ -38,6 +38,8 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
   const [creating, setCreating] = useState(false)
   const [editingTitle, setEditingTitle] = useState(false)
   const [editingCategories, setEditingCategories] = useState(false)
+  const [editingType, setEditingType] = useState(false)
+  const [typeDraft, setTypeDraft] = useState('')
   const [titleDraft, setTitleDraft] = useState('')
   const [savingTitle, setSavingTitle] = useState(false)
   const [titleError, setTitleError] = useState('')
@@ -69,6 +71,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       await removeBook(id)
       setBooks(previous => previous?.filter(book => book.id !== id) ?? [])
       setConfirm(null)
+      onProfileChange(null)
       onRemoved(id)
     } catch { setError('Could not remove this book. Please try again.') }
     finally { setRemoving(false) }
@@ -113,6 +116,16 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     } catch { setTitleError('Could not save the book title. Please try again.') }
     finally { setSavingTitle(false) }
   }
+  async function changeType(book: BookSummary) {
+    const displayType = typeDraft.trim()
+    setSavingTitle(true); setTitleError('')
+    try {
+      await saveBookDisplayType(book.id, displayType)
+      setBooks(items => items?.map(item => item.id === book.id ? { ...item, displayType } : item) ?? [])
+      setEditingType(false)
+    } catch { setTitleError('Could not save the book type. Please try again.') }
+    finally { setSavingTitle(false) }
+  }
   const visible = (books ?? []).filter(book => book.title.toLowerCase().includes(query.trim().toLowerCase()) &&
     (category === 'All' || (category === 'Uncategorized' ? !bookCategories(book).length : bookCategories(book).includes(category)))).sort((a, b) =>
       sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
@@ -124,33 +137,45 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
     return <div className="content library-content sanctuary-content profile-page">
       <section className="book-profile" aria-label={`${profile.title} book profile`}>
         <div className="profile-header">
-          <button className="profile-back" onClick={() => { setEditingTitle(false); setEditingCategories(false); setEditMenuOpen(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
+          <button className="profile-back" onClick={() => { setEditingTitle(false); setEditingCategories(false); setEditingType(false); setConfirm(null); setEditMenuOpen(false); setTitleError(''); onProfileChange(null) }}><Icon name="left" size={18}/> Back to library</button>
           <div className="profile-edit-menu" ref={editMenu}>
             <button className="profile-edit-title translation-button" aria-expanded={editMenuOpen} onClick={() => setEditMenuOpen(!editMenuOpen)}><Icon name="edit" size={18}/> Edit</button>
             {editMenuOpen && <div className="profile-edit-options">
-              <button onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(true); setEditingCategories(false); setEditMenuOpen(false) }}><Icon name="edit" size={17}/> Edit title</button>
+              <button onClick={() => { setTitleDraft(profile.title); setTitleError(''); setEditingTitle(true); setEditingCategories(false); setEditingType(false); setEditMenuOpen(false) }}><Icon name="edit" size={17}/> Edit title</button>
               <button onClick={() => { setEditMenuOpen(false); coverActions.current?.choose() }}><Icon name="upload" size={17}/> Change cover</button>
-              <button onClick={() => { setEditingCategories(true); setEditingTitle(false); setEditMenuOpen(false) }}><Icon name="layers" size={17}/> Edit categories</button>
+              <button onClick={() => { setEditingCategories(true); setEditingTitle(false); setEditingType(false); setEditMenuOpen(false) }}><Icon name="layers" size={17}/> Edit categories</button>
+              <button onClick={() => { setTypeDraft(profile.displayType ?? ''); setTitleError(''); setEditingType(true); setEditingTitle(false); setEditingCategories(false); setEditMenuOpen(false) }}><Icon name="file" size={17}/> Edit type label</button>
+              <button className="danger" onClick={() => { setConfirm(profile.id); setEditMenuOpen(false); setEditingTitle(false); setEditingType(false); setEditingCategories(false) }}><Icon name="trash" size={17}/> Remove book</button>
               {profile.kind !== 'custom' && profile.coverSource !== 'pdf' && <button onClick={() => { setEditMenuOpen(false); coverActions.current?.restorePdf() }}><Icon name="file" size={17}/> Use PDF cover</button>}
             </div>}
           </div>
         </div>
         {editingTitle && <form className="profile-title-form" onSubmit={event => { event.preventDefault(); void renameBook(profile) }}>
-          <label>Book title<input autoFocus required maxLength={200} value={titleDraft} onChange={event => setTitleDraft(event.target.value)}/></label>
+          <label>Book title<textarea autoFocus required rows={3} maxLength={200} value={titleDraft} onChange={event => setTitleDraft(event.target.value)}/></label>
           <div><button className="browse" disabled={savingTitle || !titleDraft.trim()}>{savingTitle ? 'Saving…' : 'Save'}</button>
             <button type="button" className="translation-button" disabled={savingTitle} onClick={() => setEditingTitle(false)}>Cancel</button></div>
           {titleError && <p className="error" role="alert">{titleError}</p>}
         </form>}
+        {editingType && <form className="profile-title-form" onSubmit={event => { event.preventDefault(); void changeType(profile) }}>
+          <label>Type label<input autoFocus maxLength={40} placeholder="e.g. Book" value={typeDraft} onChange={event => setTypeDraft(event.target.value)}/></label>
+          <div><button className="browse" disabled={savingTitle}>Save</button><button type="button" className="translation-button" onClick={() => setEditingType(false)}>Cancel</button></div>
+          {titleError && <p className="error" role="alert">{titleError}</p>}
+        </form>}
+        {confirm === profile.id && <div className="profile-category-panel book-confirm"><span>Remove this book and its progress? Cached translations will remain.</span>
+          <div><button className="translation-button danger" disabled={removing} onClick={() => void remove(profile.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div>
+          {error && <p className="error" role="alert">{error}</p>}
+        </div>}
         {editingCategories && <div className="profile-category-panel">
           <BookCategories key={profile.id} book={profile} options={categories} onChange={names => categorize(profile, names)} onCreate={registerCategory}/>
           <button className="translation-button" onClick={() => setEditingCategories(false)}>Done</button>
         </div>}
-        <div className="profile-cover"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/></div>
-        <div className="profile-details"><span className="type-badge">{profile.kind === 'custom' ? 'Custom book' : 'PDF'} · {profile.kind === 'custom' ? (profile.chapters?.length ?? 0) + ' chapters' : profile.pageCount + ' pages'}</span><h2>{profile.title}</h2>
+        <div className="profile-cover profile-cover-open"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/>
+          <button className="cover-open-overlay" aria-label="Open book" title="Open book" disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)} onClick={() => onOpen(profile.id)}/>
+        </div>
+        <div className="profile-details">{profile.displayType && <span className="type-badge">{profile.displayType}</span>}<h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>
-          <div className="profile-actions"><button className="browse" onClick={() => onOpen(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="book" size={18}/> Read</button>
-            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
+          <div className="profile-actions"><button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
           <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
             <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button></div>
           {profile.kind === 'custom' && <CustomChapters key={profile.id} book={profile} onUpdate={updateBook}/>}
@@ -195,20 +220,9 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
         </section>
       : !visible.length ? <p className="empty sanctuary-empty">No books match this search or category.</p>
       : <div className="book-grid">{visible.map(book => {
-          const page = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
-          const emptyCustom = book.kind === 'custom' && !book.chapters?.length
-          const percent = emptyCustom ? 0 : book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
           return <article className="book-card" key={book.id}>
             <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
-            <div className="book-card-heading"><span className="type-badge">{book.kind === 'custom' ? 'Custom' : 'PDF'}</span></div>
             <button className="book-title-open" onClick={() => onProfileChange(book.id)}><h2 title={book.title}>{book.title}</h2></button>
-            <p className="book-meta">{emptyCustom ? 'No chapters yet' : `Page ${page + 1} of ${book.pageCount}`}</p>
-            <button className="translation-button" onClick={() => onProfileChange(book.id)}>Categories · {bookCategories(book).length}</button>
-            <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
-            {confirm === book.id
-              ? <div className="book-confirm"><span>Remove this book and its progress? Cached translations will remain.</span><div><button className="translation-button danger" disabled={removing} onClick={() => void remove(book.id)}>Remove</button><button className="translation-button" onClick={() => setConfirm(null)}>Cancel</button></div></div>
-              : <div className="book-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy || emptyCustom}>Read <Icon name="right" size={16}/></button>
-                  <button className="translation-button" onClick={() => setConfirm(book.id)}>Remove</button></div>}
           </article>
         })}</div>}
   </div>

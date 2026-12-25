@@ -371,7 +371,12 @@
 .profile-edit-options button:hover, .profile-edit-options button:focus-visible { background: var(--panel-soft); }
 .profile-title-form { grid-column: 1 / -1; width: 100%; display: grid; gap: 10px; text-align: left; }
 .profile-title-form label { display: grid; gap: 6px; color: var(--room-ink); }
-.profile-title-form input { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); }
+.profile-title-form :is(input, textarea) { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--room-line); border-radius: 10px; background: var(--panel-soft); color: var(--room-ink); font: inherit; }
+.profile-title-form textarea { resize: vertical; }
+.profile-cover-open { position: relative; }
+.cover-open-overlay { position: absolute; inset: 0; width: 100%; border-radius: 12px; cursor: pointer; }
+.cover-open-overlay:disabled { cursor: default; }
+.app-shell :is(.book-title-open h2, .profile-details h2) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .profile-title-form > div { display: flex; gap: 8px; }
 .profile-category-panel { grid-column: 1 / -1; width: 100%; display: grid; gap: 10px; justify-items: start; }
 .profile-category-panel .book-categories-editor { width: 100%; }

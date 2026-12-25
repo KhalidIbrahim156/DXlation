@@ -4,6 +4,7 @@ import type { Chapter } from './chapters'
 export type BookSummary = {
   id: string
   title: string
+  displayType?: string
   filename: string
   pageCount: number
   currentPage: number
@@ -98,6 +99,13 @@ export function saveBookTitle(id: string, title: string): Promise<void> {
   if (!name) return Promise.reject(new Error('Enter a book title.'))
   return enqueue(async () => {
     if (!await books().update(id, { title: name })) throw new Error('Book not found.')
+  })
+}
+
+export function saveBookDisplayType(id: string, value: string): Promise<void> {
+  const displayType = value.trim().slice(0, 40)
+  return enqueue(async () => {
+    if (!await books().update(id, { displayType })) throw new Error('Book not found.')
   })
 }
 
