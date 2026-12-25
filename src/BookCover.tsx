@@ -28,7 +28,9 @@ async function imageCover(file: File): Promise<Blob> {
   } finally { bitmap.close() }
 }
 
-export function BookCover({ book, onUpdate }: { book: BookSummary; onUpdate: (book: BookSummary) => void }) {
+export function BookCover({ book, onUpdate, expandedActions = false, hideOptions = false }: {
+  book: BookSummary; onUpdate: (book: BookSummary) => void; expandedActions?: boolean; hideOptions?: boolean
+}) {
   const frame = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [url, setUrl] = useState<string>()
@@ -93,12 +95,12 @@ export function BookCover({ book, onUpdate }: { book: BookSummary; onUpdate: (bo
     <div className="book-cover-frame" ref={frame}>
       {url ? <img src={url} alt="" className="book-cover-image"/> : <span className="book-cover-placeholder"><Icon name="book" size={32}/></span>}
     </div>
-    <details className="cover-options"><summary>Cover options</summary><div className="cover-actions">
+    {!hideOptions && <div className="cover-options">{expandedActions ? <span className="cover-options-label">Cover</span> : null}<div className="cover-actions">
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
         onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void choose(file) }}/>
-      <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}>Change cover</button>
-      {book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}>Use PDF cover</button>}
-    </div></details>
+      <button className="translation-button" disabled={busy} onClick={() => input.current?.click()}><Icon name="upload" size={16}/> Change cover</button>
+      {book.coverSource !== 'pdf' && <button className="translation-button" disabled={busy} onClick={() => void reset()}><Icon name="file" size={16}/> Use PDF cover</button>}
+    </div></div>}
     {error && <p className="cover-error" role="alert">{error}</p>}
   </>
 }

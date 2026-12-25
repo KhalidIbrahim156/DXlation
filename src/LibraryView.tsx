@@ -6,13 +6,16 @@ import { BookCover } from './BookCover'
 type Props = {
   onOpen: (id: string) => void
   onOpenChapters: (id: string) => void
+  onOpenSearch: (id: string) => void
   onAdd: () => void
   onRemoved: (id: string) => void
   onTranslateAll: (id: string) => void
+  profileId: string | null
+  onProfileChange: (id: string | null) => void
   busy: boolean
 }
 
-export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTranslateAll, busy }: Props) {
+export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRemoved, onTranslateAll, profileId, onProfileChange, busy }: Props) {
   const [books, setBooks] = useState<BookSummary[] | null>(null)
   const [error, setError] = useState('')
   const [confirm, setConfirm] = useState<string | null>(null)
@@ -28,7 +31,6 @@ export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTransl
   })
   const [addingCategory, setAddingCategory] = useState(false)
   const [categoryName, setCategoryName] = useState('')
-  const [profileId, setProfileId] = useState<string | null>(null)
   const updateCover = useCallback((updated: BookSummary) => {
     setBooks(previous => previous?.map(book => book.id === updated.id
       ? { ...book, cover: updated.cover, coverSource: updated.coverSource } : book) ?? [])
@@ -69,6 +71,26 @@ export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTransl
     (category === 'All' || (book.category || 'Uncategorized') === category)).sort((a, b) =>
       sort === 'title' ? a.title.localeCompare(b.title) : sort === 'added' ? b.addedAt - a.addedAt : b.lastOpenedAt - a.lastOpenedAt)
 
+  const profile = books?.find(book => book.id === profileId)
+  if (profile) {
+    const currentPage = Math.min(Math.max(profile.currentPage, 0), Math.max(0, profile.pageCount - 1))
+    const percent = profile.pageCount > 1 ? Math.round(currentPage / (profile.pageCount - 1) * 100) : 100
+    return <div className="content library-content sanctuary-content profile-page">
+      <section className="book-profile" aria-label={`${profile.title} book profile`}>
+        <button className="profile-back" onClick={() => onProfileChange(null)}><Icon name="left" size={18}/> Back to library</button>
+        <div className="profile-cover"><BookCover book={profile} onUpdate={updateCover} expandedActions/></div>
+        <div className="profile-details"><span className="type-badge">PDF · {profile.pageCount} pages</span><h2>{profile.title}</h2>
+          <div className="profile-progress"><p>Reading progress · page {currentPage + 1} of {profile.pageCount}</p>
+            <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>
+          <div className="profile-actions"><button className="browse" onClick={() => onOpen(profile.id)} disabled={busy}><Icon name="book" size={18}/> Read</button>
+            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
+          <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy}><Icon name="search" size={18}/> Search by word</button>
+            <button className="translation-button" onClick={() => onOpenChapters(profile.id)}><Icon name="layers" size={18}/> Chapter navigation</button></div>
+        </div>
+      </section>
+    </div>
+  }
+
   return <div className="content library-content sanctuary-content">
     <div className="library-toolbar">
       <div className="library-heading"><span className="library-heading-icon"><Icon name="library" size={22}/></span><h1>Library</h1>
@@ -83,26 +105,10 @@ export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTransl
       {searchOpen && <label className="search-field"><Icon name="search" size={18}/><input autoFocus type="search" placeholder="Search books" value={query} onChange={e => setQuery(e.target.value)}/></label>}
       {sortOpen && <label className="sort-field">Sort by <select value={sort} onChange={e => setSort(e.target.value)}><option value="recent">Recently opened</option><option value="title">Title</option><option value="added">Date added</option></select></label>}
     </div>}
-    {profileId && visible.some(book => book.id === profileId) ? (() => {
-      const book = visible.find(item => item.id === profileId)!
-      const currentPage = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
-      const percent = book.pageCount > 1 ? Math.round(currentPage / (book.pageCount - 1) * 100) : 100
-      return <section className="book-profile" aria-label={`${book.title} book profile`}>
-        <button className="profile-back" onClick={() => setProfileId(null)}><Icon name="left" size={18}/> Back to library</button>
-        <div className="profile-cover"><BookCover book={book} onUpdate={updateCover}/></div>
-        <div className="profile-details"><span className="type-badge">PDF · {book.pageCount} pages</span><h2>{book.title}</h2>
-          <p>Reading progress · page {currentPage + 1} of {book.pageCount}</p>
-          <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div>
-          <div className="profile-actions"><button className="browse" onClick={() => onOpen(book.id)} disabled={busy}>Read <Icon name="right" size={17}/></button>
-            <button className="translation-button" onClick={() => onTranslateAll(book.id)} disabled={busy}>Translate all pages</button></div>
-          <div className="profile-shortcuts"><button className="translation-button" onClick={() => { setProfileId(null); setSearchOpen(true) }}>Search by word</button>
-            <button className="translation-button" onClick={() => onOpenChapters(book.id)}>Chapter navigation</button></div>
-        </div>
-      </section>
-    })() : <div className="category-strip" aria-label="Book categories">
+    <div className="category-strip" aria-label="Book categories">
       {['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
       <button className="add-category-chip" onClick={() => setAddingCategory(!addingCategory)} aria-label="Add category">+</button>
-    </div>}
+    </div>
     {addingCategory && <form className="category-form" onSubmit={e => { e.preventDefault(); addCategory() }}>
       <input aria-label="Category name" placeholder="Category name" maxLength={40} value={categoryName} onChange={e => setCategoryName(e.target.value)}/>
       <button className="browse" disabled={!categoryName.trim()}>Save</button><button type="button" className="translation-button" onClick={() => setAddingCategory(false)}>Cancel</button>
@@ -118,9 +124,9 @@ export function LibraryView({ onOpen, onOpenChapters, onAdd, onRemoved, onTransl
           const page = Math.min(Math.max(book.currentPage, 0), Math.max(0, book.pageCount - 1))
           const percent = book.pageCount > 1 ? Math.round(page / (book.pageCount - 1) * 100) : 100
           return <article className="book-card" key={book.id}>
-            <div className="book-profile-open" role="button" tabIndex={0} onClick={() => setProfileId(book.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setProfileId(book.id) }} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover}/></div>
+            <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
             <div className="book-card-heading"><span className="type-badge">PDF</span></div>
-            <button className="book-title-open" onClick={() => setProfileId(book.id)}><h2 title={book.title}>{book.title}</h2></button>
+            <button className="book-title-open" onClick={() => onProfileChange(book.id)}><h2 title={book.title}>{book.title}</h2></button>
             <p className="book-meta">Page {page + 1} of {book.pageCount}</p>
             <label className="book-category">Category <select value={book.category || 'Uncategorized'} onChange={e => void categorize(book.id, e.target.value)}>
               {categories.map(name => <option key={name}>{name}</option>)}</select></label>
