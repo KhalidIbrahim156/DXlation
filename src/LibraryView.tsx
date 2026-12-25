@@ -170,7 +170,7 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
           <button className="translation-button" onClick={() => setEditingCategories(false)}>Done</button>
         </div>}
         <div className="profile-cover profile-cover-open"><BookCover ref={coverActions} book={profile} onUpdate={updateCover} hideOptions/>
-          <button className="cover-open-overlay" aria-label="Open book" title="Open book" disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)} onClick={() => onOpen(profile.id)}/>
+          <button className="cover-open-overlay" aria-label={profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to read' : 'Read book'} title="Read book" disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)} onClick={() => onOpen(profile.id)}><span>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add chapter' : 'Read'}</span></button>
         </div>
         <div className="profile-details">{profile.displayType && <span className="type-badge">{profile.displayType}</span>}<h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
@@ -221,7 +221,10 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
       : !visible.length ? <p className="empty sanctuary-empty">No books match this search or category.</p>
       : <div className="book-grid">{visible.map(book => {
           return <article className="book-card" key={book.id}>
-            <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
+            <div className="book-cover-actions">
+              <button className="book-profile-open" onClick={() => onProfileChange(book.id)} aria-label={`Open ${book.title} profile`}><BookCover book={book} onUpdate={updateCover} hideOptions/></button>
+              <button className="book-card-read" disabled={busy} onClick={() => onOpen(book.id)}>Read</button>
+            </div>
             <button className="book-title-open" onClick={() => onProfileChange(book.id)}><h2 title={book.title}>{book.title}</h2></button>
           </article>
         })}</div>}
