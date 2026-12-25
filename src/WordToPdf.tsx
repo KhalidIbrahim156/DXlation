@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { acceptTypes, convertFiles, formatNames, outputs, type InputFormat, type OutputFormat } from './converter'
 import { Icon } from './icons'
+import { CONVERSION_LIMIT_MB, fileSizeError } from './file-limits'
 
 function WandArt() {
   return <svg className="converter-wand" viewBox="0 0 260 190" aria-hidden="true">
@@ -42,7 +43,10 @@ export function WordToPdf() {
   }
   return <section className="converter-panel converter-workspace">
     <input ref={input} hidden type="file" accept={acceptTypes[from]} multiple={from === 'images'} onChange={event => {
-      const selected = Array.from(event.target.files ?? []); reset(); setFiles(selected); event.target.value = ''
+      const selected = Array.from(event.target.files ?? []); reset(); event.target.value = ''
+      const sizeError = fileSizeError(selected, CONVERSION_LIMIT_MB, 'Conversion files')
+      if (sizeError) { setError(sizeError); return }
+      setFiles(selected)
     }}/>
     <button className="converter-stage" onClick={() => input.current?.click()} disabled={busy}>
       <WandArt/><strong>{files.length ? files.length === 1 ? files[0].name : `${files.length} images selected` : `Choose ${from === 'images' ? 'images' : formatNames[from] + ' file'}`}</strong>
@@ -60,6 +64,6 @@ export function WordToPdf() {
       <button className="confirm-add-button" onClick={() => void convert()} disabled={!files.length || busy}>{busy ? `Converting ${progress}%` : 'Confirm'}<Icon name="right" size={19}/></button>}
     {busy && <div className="conversion-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }}/></div>}
     {error && <p className="error" role="alert">{error}</p>}
-    <p className="converter-note">Files are converted on your device. Word and PDF text conversion may simplify formatting.</p>
+    <p className="converter-note">Maximum {CONVERSION_LIMIT_MB} MB total per conversion. Files are converted on your device. Word and PDF text conversion may simplify formatting.</p>
   </section>
 }

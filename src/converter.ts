@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf'
 import { strToU8, zipSync } from 'fflate'
 import { getDocument } from 'pdfjs-dist'
 import { extractPdf } from './pdf'
+import { CONVERSION_LIMIT_MB, fileSizeError } from './file-limits'
 
 export type InputFormat = 'word' | 'pdf' | 'text' | 'images'
 export type OutputFormat = 'pdf' | 'word' | 'text' | 'png' | 'jpg'
@@ -118,6 +119,8 @@ async function imagesPdf(files: File[], progress: (value: number) => void): Prom
 
 export async function convertFiles(files: File[], from: InputFormat, to: OutputFormat, progress: (value: number) => void): Promise<Result> {
   if (!files.length || !outputs[from].includes(to)) throw new Error('Choose a supported conversion.')
+  const sizeError = fileSizeError(files, CONVERSION_LIMIT_MB, 'Conversion files')
+  if (sizeError) throw new Error(sizeError)
   const file = files[0]
   progress(5)
   if (from === 'images') return { blob: await imagesPdf(files, progress), extension: 'pdf' }

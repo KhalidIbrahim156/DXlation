@@ -32,6 +32,7 @@ import type { WordSelection } from './vocabulary'
 import { loadSettings, saveSettings } from './settings'
 import { findPalette } from './palettes'
 import { AmbientBubbles } from './AmbientBubbles'
+import { BOOK_LIMIT_MB, fileSizeError } from './file-limits'
 import librarySceneUrl from './assets/library-scene.svg?url'
 import { getBook, lastBook, saveBook, savePosition, updateBookPages, type Book } from './library'
 import '@fontsource/noto-naskh-arabic/arabic-400.css'
@@ -254,6 +255,8 @@ function App() {
 
   async function openFile(file?: File) {
     if (!file) return
+    const sizeError = fileSizeError([file], BOOK_LIMIT_MB, 'Book PDF')
+    if (sizeError) { setError(sizeError); return }
     touched.current = true
     setPendingScan(null); setOcrNotice('')
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
@@ -327,6 +330,11 @@ function App() {
   }
   function onChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    const sizeError = file && fileSizeError([file], BOOK_LIMIT_MB, 'Book PDF')
+    if (sizeError) {
+      ++addInspection.current
+      setAddFile(null); setAddPageCount(null); setError(sizeError); e.target.value = ''; return
+    }
     if (view === 'add' && file) {
       const token = ++addInspection.current
       setAddFile(file); setAddPageCount(null); setError('')
