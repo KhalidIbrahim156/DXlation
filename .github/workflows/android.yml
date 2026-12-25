@@ -38,8 +38,16 @@ jobs:
       - name: Build APK
         working-directory: android
         run: |
+          set -o pipefail
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee "$RUNNER_TEMP/android-build.log"
+      - name: Upload Android build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DXlation-Android-Build-Log
+          path: ${{ runner.temp }}/android-build.log
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
           name: DXlation-Android-APK
