@@ -17,7 +17,7 @@ export function WorkspaceNavigation({ view, onNavigate, disabled }: { view: View
   return <nav className="sanctuary-nav" aria-label="Main navigation">{tabs.map(tab => {
     const active = tab.active.includes(view)
     return <button key={tab.view} aria-label={tab.label} title={tab.label} aria-current={active ? 'page' : undefined} disabled={disabled} onClick={() => onNavigate(tab.view)}>
-      <span className="nav-icon"><Icon name={tab.icon} size={24}/></span>
+      <span className="nav-icon"><Icon name={tab.icon} size={21}/></span>
     </button>
   })}</nav>
 }

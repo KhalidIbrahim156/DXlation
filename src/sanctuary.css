@@ -242,8 +242,9 @@
   .workspace-brand img { width: 32px; height: 32px; }
   .workspace-brand strong { font-size: 21px; }
   .workspace-brand small { font-size: 8px; letter-spacing: .8px; }
-  .sanctuary-nav { position: fixed; bottom: max(4px, env(safe-area-inset-bottom, 0px)); width: min(430px, calc(100% - 16px)); padding: 2px 5px; background: rgba(var(--palette-accent-rgb, 82, 116, 87), .14); border-color: var(--room-line); box-shadow: var(--room-shadow); }
-  .sanctuary-nav button { padding: 2px; }
+  .sanctuary-nav { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: min(390px, calc(100% - 36px)); gap: 2px; padding: 2px 4px; border-radius: 15px; background: rgba(var(--palette-accent-rgb, 82, 116, 87), .14); border-color: var(--room-line); box-shadow: var(--room-shadow); }
+  .sanctuary-nav button { padding: 1px; }
+  .sanctuary-nav .nav-icon { width: 35px; height: 32px; border-radius: 10px; }
   .app-shell .content { padding: 10px 12px 12px; }
   .library-toolbar { min-height: 43px; padding: 0 1px 7px; }
   .library-heading { gap: 7px; }
