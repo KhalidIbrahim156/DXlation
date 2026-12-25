@@ -175,10 +175,14 @@ export function LibraryView({ onOpen, onOpenChapters, onOpenSearch, onAdd, onRem
         <div className="profile-details">{profile.displayType && <span className="type-badge">{profile.displayType}</span>}<h2>{profile.title}</h2>
           <div className="profile-progress"><p>{profile.kind === 'custom' && !profile.chapters?.length ? 'Add a chapter to start reading' : `Reading progress · page ${currentPage + 1} of ${profile.pageCount}`}</p>
             <div className="book-progress" role="progressbar" aria-label="Reading position" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: percent + '%' }}/></div></div>
-          <div className="profile-actions"><button className="translation-button" onClick={() => onOpen(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="book" size={18}/> Read</button>
-            <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button></div>
-          <div className="profile-shortcuts"><button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
-            <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button></div>
+          <div className="profile-action-stack">
+            <button className="translation-button profile-read-button" onClick={() => onOpen(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="book" size={18}/> Read</button>
+            <div className="profile-secondary-actions">
+              <button className="translation-button" onClick={() => onTranslateAll(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="vocabulary" size={18}/> Translate all pages</button>
+              <button className="translation-button" onClick={() => onOpenSearch(profile.id)} disabled={busy || (profile.kind === 'custom' && !profile.chapters?.length)}><Icon name="search" size={18}/> Search by word</button>
+              <button className="translation-button" onClick={() => onOpenChapters(profile.id)} disabled={profile.kind === 'custom' && !profile.chapters?.length}><Icon name="layers" size={18}/> Chapter navigation</button>
+            </div>
+          </div>
           {profile.kind === 'custom' && <CustomChapters key={profile.id} book={profile} onUpdate={updateBook}/>}
         </div>
       </section>

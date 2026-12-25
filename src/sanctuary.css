@@ -377,6 +377,9 @@
 .profile-details p { margin: 0; color: var(--room-muted); font-size: 13px; }
 .profile-actions, .profile-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-actions { margin-top: 6px; }
+.profile-action-stack { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.profile-read-button { justify-self: center; }
+.profile-secondary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; gap: 8px; width: 100%; padding-top: 12px; border-top: 1px solid var(--room-line); }
 .profile-details .book-progress { width: 100%; background: var(--panel-raised); }
 .app-shell .profile-page { padding: clamp(12px, 3vw, 28px); }
 .app-shell .profile-page .book-profile { margin: 0 auto; align-items: start; }
@@ -404,12 +407,13 @@
 .profile-page .cover-options { display: grid; gap: 7px; margin-top: 12px; }
 .profile-page .cover-options-label { color: var(--room-muted); font-size: 12px; font-weight: 600; }
 .profile-page .cover-actions { display: grid; gap: 6px; }
-.profile-page .cover-actions button, .profile-page .profile-actions button, .profile-page .profile-shortcuts button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 12px; line-height: 1.25; text-align: center; }
+.profile-page .cover-actions button, .profile-page .profile-actions button, .profile-page .profile-shortcuts button, .profile-page .profile-action-stack button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 12px; line-height: 1.25; text-align: center; }
 .profile-page .profile-details { width: 100%; justify-items: stretch; gap: 14px; }
 .profile-page .profile-details .type-badge { justify-self: start; }
 .profile-page .profile-progress { display: grid; gap: 8px; }
 .profile-page .profile-actions, .profile-page .profile-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.profile-page .profile-shortcuts { padding-top: 12px; border-top: 1px solid var(--room-line); }
+.profile-page .profile-action-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+.profile-page .profile-secondary-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--room-line); }
 .profile-page .profile-actions button, .profile-page .profile-shortcuts button { min-width: 0; }
 .profile-page .profile-actions svg, .profile-page .profile-shortcuts svg, .profile-page .cover-actions svg { flex: none; }
 .feature-orbits { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); justify-content: center; align-content: start; gap: 14px; width: 100%; max-width: 420px; min-height: 0; margin: 18px auto; padding: 8px 4px 90px; overflow: visible; }
