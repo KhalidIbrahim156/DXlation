@@ -42,9 +42,4 @@ public class MainActivity extends BridgeActivity {
         if (hasFocus) hideSystemBars();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        hideSystemBars();
-    }
 }
