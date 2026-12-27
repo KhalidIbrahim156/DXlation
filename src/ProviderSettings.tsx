@@ -37,8 +37,8 @@ export function ProviderSettings(props: Props) {
             <label htmlFor="session-key">{providerNames[provider]} API key</label>
             <input id="session-key" type="password" autoComplete="off" spellCheck={false}
               value={props.sessionKeys[provider] ?? ''} onChange={e => props.onKey(provider, e.target.value)}
-              placeholder={props.configured[provider] ? 'Configured in .env.local' : 'Enter key for this session'} />
-            <small>Session keys stay in memory. You can also configure the key in .env.local.</small>
+              placeholder={props.sessionKeys[provider] ? 'Saved on this device' : props.configured[provider] ? 'Configured in .env.local' : 'Enter API key'} />
+            <small>Saved on this device between app launches. API keys are excluded from backups. You can also configure a key in .env.local.</small>
           </div>}
     </details>
   </section>

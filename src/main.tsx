@@ -30,6 +30,7 @@ import { DailyChallenge } from './DailyChallenge'
 import { pageAnnotations, type Annotation } from './annotations'
 import type { WordSelection } from './vocabulary'
 import { loadSettings, saveSettings } from './settings'
+import { loadApiKeys, saveApiKey } from './api-keys'
 import { findPalette } from './palettes'
 import { AmbientBubbles } from './AmbientBubbles'
 import { BOOK_LIMIT_MB, fileSizeError } from './file-limits'
@@ -97,7 +98,7 @@ function App() {
   const [ocrNotice, setOcrNotice] = useState('')
   const ocrCancelled = useRef(false)
   const [provider, setProvider] = useState<Provider>(savedProvider)
-  const [sessionKeys, setSessionKeys] = useState<Partial<Record<CloudProvider, string>>>({})
+  const [sessionKeys, setSessionKeys] = useState<Partial<Record<CloudProvider, string>>>(loadApiKeys)
   const [ollamaModel, setOllamaModel] = useState(defaultModels.ollama)
   const apiKey = provider === 'ollama' || provider === 'offline' || provider === 'opus' ? undefined : sessionKeys[provider]?.trim() || envKeys[provider]
   const { translations, sources, translating, error: translationError, storageWarning, automatic, start, stop, bookProgress, startBook } =
@@ -372,6 +373,10 @@ function App() {
     setPage(next - 1)
     setPageDraft(String(next))
   }
+  function changeApiKey(provider: CloudProvider, key: string) {
+    setSessionKeys(previous => ({ ...previous, [provider]: key }))
+    saveApiKey(provider, key)
+  }
   function changeProvider(next: Provider) {
     setProvider(next)
     try { localStorage.setItem('margin-provider', next) } catch { /* Storage may be unavailable. */ }
@@ -428,7 +433,7 @@ function App() {
       {libraryWarning && <div className="library-warning" role="status">{libraryWarning}</div>}
       {settingsWarning && <div className="library-warning" role="status">Settings could not be saved in browser storage.</div>}
       {subviews.includes(view) && view !== 'add' && view !== 'convert' && <div className="subview-back-row"><button className="subpage-back" onClick={backFromSubview} aria-label="Go back" title="Go back"><Icon name="left" size={20}/></button><span>Back</span></div>}
-      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'more' ? <MoreView onNavigate={changeView}/> : view === 'convert' ? <ConverterView onBack={backFromSubview}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={backFromSubview} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={(p, key) => setSessionKeys(previous => ({ ...previous, [p]: key }))} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView profileId={profileId} onProfileChange={setProfileId} onOpenSearch={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('search') }) }} onOpen={id => void openBook(id)} onOpenChapters={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('chapters') }) }} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
+      {view === 'history' ? <HistoryView onOpen={id => void openBook(id)} busy={busy}/> : view === 'features' ? <FeatureHub showGuide={settings.workspaceGuide} onNavigate={next => { if (next === 'speaking') setPracticeText(''); changeView(next) }}/> : view === 'more' ? <MoreView onNavigate={changeView}/> : view === 'convert' ? <ConverterView onBack={backFromSubview}/> : view === 'add' ? <><AddFileView onBrowse={() => input.current?.click()} onAdd={() => void openFile(addFile ?? undefined)} onBack={backFromSubview} file={addFile} pageCount={addPageCount} busy={busy}/>{error && <div className="error add-file-error" role="alert">{error}</div>}</> : view === 'study' ? <StudyView text={document.pages[page] ?? ''} config={{ provider, apiKey, ollamaModel, arabicStyle: settings.arabicStyle }}/> : view === 'challenge' ? <DailyChallenge/> : view === 'speaking' ? <SpeakingPractice key={practiceText} initialText={practiceText}/> : view === 'quiz' ? <QuizView onVocabulary={() => changeView('vocabulary')}/> : view === 'statistics' ? <StatisticsView/> : view === 'notes' ? <NotesView onOpen={entry => void openAnnotation(entry)} onChanged={annotationsChanged}/> : view === 'guide' ? <FeatureGuide/> : view === 'settings' ? <ReaderSettings settings={settings} onChange={setSettings} provider={provider} onProvider={changeProvider} sessionKeys={sessionKeys} configured={{ gemini: !!envKeys.gemini, claude: !!envKeys.claude, groq: !!envKeys.groq }} onKey={changeApiKey} ollamaModel={ollamaModel} onOllamaModel={setOllamaModel}/> : view === 'vocabulary' ? <VocabularyView onRead={() => changeView('reader')} onReview={() => changeView('flashcards')}/> : view === 'flashcards' ? <FlashcardsView onVocabulary={() => changeView('vocabulary')}/> : view === 'library' ? <LibraryView profileId={profileId} onProfileChange={setProfileId} onOpenSearch={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('search') }) }} onOpen={id => void openBook(id)} onOpenChapters={id => { void openBook(id).then(() => { setReaderChrome(true); setReaderMenu('chapters') }) }} onTranslateAll={id => { translateBookAfterOpen.current = id; void openBook(id) }} onAdd={() => changeView('add')} onRemoved={onRemoved} busy={busy}/> : <div className="content reader-content">
         {error && <div className="error" role="alert">{error}</div>}
         <section className="reader-card" ref={reading} aria-label="Extracted text reader">
           <div className={`reader-topbar${readerChrome ? ' is-open' : ''}`} onClick={event => event.stopPropagation()}>

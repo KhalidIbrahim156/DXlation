@@ -54,7 +54,7 @@ export function ReaderSettings({ settings, onChange, ...providerProps }: Props) 
       <details className="settings-group">
         <summary><span className="settings-group-icon"><Icon name="vocabulary" size={20}/></span><span><strong>Translation and API</strong><small>Provider, API key and Arabic style</small></span><Icon name="chevron" size={18}/></summary>
         <div className="settings-group-content">
-          <div className="settings-section"><h2>Translation provider</h2><p>Cloud API keys stay in memory for this session. Android also offers offline translation.</p><ProviderSettings {...providerProps} defaultOpen/></div>
+          <div className="settings-section"><h2>Translation provider</h2><p>Cloud API keys are kept on this device between app launches. Android also offers offline translation.</p><ProviderSettings {...providerProps} defaultOpen/></div>
           <fieldset className="settings-section">
             <legend>Arabic translation style</legend><p>Each style has its own saved translations. The offline model supports Modern Standard Arabic only.</p>
             <div className="style-options">{styles.map(style => <label className="style-option" key={style.value}>
